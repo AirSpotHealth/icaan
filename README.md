@@ -2,7 +2,7 @@
 
 Explore indoor air quality at a venue, see how readings change over time, or add a reading from your monitor. iCAAN also accepts batches from connected sensors and streams updates to the part of the map you can see.
 
-[Explore the map](https://icaan.io) · [Run locally](#local-setup) · [Read the API](contracts/openapi.json) · [Try an example](examples/README.md) · [Contribute](CONTRIBUTING.md)
+[Explore the map](https://icaan.io) · [Latest release](https://github.com/AirSpotHealth/icaan/releases/latest) · [Changelog](CHANGELOG.md) · [Run locally](#local-setup) · [Read the API](contracts/openapi.json) · [Try an example](examples/README.md) · [Contribute](CONTRIBUTING.md)
 
 ## Where to start
 
@@ -95,6 +95,8 @@ The [device upload example](examples/README.md) demonstrates bounded retries usi
 For measured HTTP/WebSocket load, archive round-trip, storage comparison and real-provider browser/search tests, see [bench/README.md](bench/README.md). Reports separate measured local evidence from untested release targets. External tests are OFF by default; further provider calls need an explicit agreed budget.
 
 ## Deployment and migration
+
+See the [release guide](docs/releases.md) for versioning, installing a tagged revision and checking downloads.
 
 Public CI runs checks only. Use [Docker Compose](docker-compose.yml) locally. The [release example](deploy/README.md) is for operators configuring their own infrastructure. See [deployment and recovery](docs/deployment.md) before choosing a target.
 
