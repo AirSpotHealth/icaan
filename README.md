@@ -25,7 +25,7 @@ Project code is available under the [MIT licence](LICENSE). Read the [third-part
 ## Local setup
 
 ```sh
-git clone https://github.com/oi-narendra/icaan.git
+git clone https://github.com/AirSpotHealth/icaan.git
 cd icaan
 ```
 
