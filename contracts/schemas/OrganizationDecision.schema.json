@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/OrganizationDecision",
+  "$defs": {
+    "OrganizationDecision": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "orgId",
+        "decision"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

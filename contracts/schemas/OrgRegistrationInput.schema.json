@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/OrgRegistrationInput",
+  "$defs": {
+    "OrgRegistrationInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "university",
+            "school",
+            "library",
+            "government",
+            "manufacturer",
+            "venue",
+            "community",
+            "other"
+          ]
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# The root context is exclusively for the web image. Other services use their own contexts.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/
+!apps/web/
+!apps/web/**
+**/node_modules
+**/.next
+**/.open-next
+**/.wrangler
+**/coverage
+**/artifacts
+**/.env*
+**/*.pem
+**/*.key
+**/*.log
+!db/
+!db/migrations/
+!db/migrations/*.sql
+!deploy/
+!deploy/production.compose.yml

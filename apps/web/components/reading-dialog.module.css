@@ -1,0 +1,315 @@
+/* Keep the contribution surface consistent wherever it opens. */
+.dialog:global(.reading-dialog) {
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.08);
+  width: min(458px, 100%);
+  max-height: calc(100dvh - 18px);
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+.dialog::backdrop {
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog > header {
+  flex-shrink: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding: 18px 28px 8px;
+}
+.dialog > header h2 {
+  font-size: 26px;
+  letter-spacing: -0.045em;
+}
+.dialog > header button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f3f6f5;
+}
+.dialog :global(.dialog-content) {
+  padding: 4px 28px 28px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog .form {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.body :global(.dialog-location) {
+  margin: 0 0 16px;
+  padding: 0 0 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.body :global(.dialog-location > svg) {
+  color: var(--accent);
+  margin: 0;
+}
+.body :global(.reading-edit-place) {
+  margin: 0;
+}
+.body :global(.dialog-location strong) {
+  font-weight: 600;
+  font-size: 16px;
+}
+.fields .metrics {
+  border: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.metrics legend {
+  padding: 0;
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #4d606b;
+}
+.fields .metrics label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 560;
+}
+.fields .value {
+  margin: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  border: 1px solid #c9d4db;
+  border-radius: 10px;
+  padding: 0 12px;
+  color: #526974;
+  min-width: 0;
+}
+.value:focus-within {
+  border-color: #067572;
+  box-shadow: 0 0 0 3px #06757216;
+}
+.dialog .value span {
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.dialog .metrics .value input {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  font-size: 22px;
+  font-weight: 510;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.value input::-webkit-inner-spin-button,
+.value input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.fields .category,
+.dialog .body details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 540;
+  font-size: 14px;
+  color: var(--ink);
+  min-height: 50px;
+  padding: 0;
+  margin: 0;
+}
+.fields .category,
+.dialog .body details {
+  border-top: 1px solid var(--line);
+  padding: 0;
+  margin: 0;
+}
+.category select {
+  flex: 1;
+  width: 0;
+  height: 46px;
+  min-width: 0;
+  border: 0;
+  padding: 0 2px;
+  text-align: right;
+  text-align-last: right;
+  font: inherit;
+  color: #48616e;
+  background: transparent;
+}
+.dialog .body details summary span {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: #48616e;
+}
+.dialog .body details summary::after {
+  margin: 0 6px 0 4px;
+}
+.monitors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.monitors button {
+  background: white;
+  border: 1px solid #cfdbdf;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.monitors button[aria-pressed="true"] {
+  background: #e8f6f5;
+  border-color: var(--accent);
+  color: #075955;
+}
+.guest button {
+  border-radius: 12px;
+  font-size: 15px;
+  width: 100%;
+  margin: 0 0 14px;
+  min-height: 48px;
+  background: var(--ink);
+}
+.dialog :global(.submit-reading) {
+  background: var(--ink);
+  border-radius: 12px;
+  min-height: 52px;
+}
+.dialog :global(.submit-reading:hover) {
+  background: var(--accent);
+}
+.dialog :global(.review-note) {
+  font-size: 11px;
+}
+@media (max-width: 767px) {
+  .dialog {
+    width: 100%;
+  }
+
+  .dialog :global(.dialog-content) {
+    padding: 4px 24px 24px;
+  }
+  .dialog > header {
+    padding: 12px 20px 4px;
+  }
+}
+@media (max-width: 380px) {
+  .fields .metrics {
+    gap: 10px;
+  }
+  .fields .value {
+    padding: 0 8px;
+  }
+  .dialog .metrics .value input {
+    font-size: 18px;
+    height: 44px;
+  }
+  .dialog .body details summary span {
+    font-size: 12px;
+  }
+}
+.feedback {
+  padding: 0 0 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.feedback strong {
+  font-weight: 600;
+}
+.feedback p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.body {
+  min-height: 0;
+  padding: 4px 28px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+.actions {
+  flex-shrink: 0;
+  padding: 16px 28px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.disclosure {
+  margin: 0 0 10px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.actions :global(.submit-reading) {
+  margin-top: 0;
+  width: 100%;
+}
+.actions :global(.form-error) {
+  margin: 0 0 12px;
+}
+@media (max-width: 767px) {
+  .dialog .form {
+    padding: 0;
+  }
+  .body {
+    padding: 4px 18px 0;
+  }
+  .actions {
+    padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+.dialog :global(.reading-sign-in .submit-reading) {
+  justify-content: center;
+}
+.dialog :global(.reading-sign-in .google-button) {
+  border-radius: 12px;
+  min-height: 48px;
+}
+.dialog :global(.reading-sign-in input),
+.dialog .fields details input:not([type="file"]),
+.fields textarea {
+  font-size: 16px;
+}

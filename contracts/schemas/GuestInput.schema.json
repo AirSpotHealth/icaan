@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/GuestInput",
+  "$defs": {
+    "GuestInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "co2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "instrument": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "venueId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 100
+        },
+        "humidity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pm25": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "placeType": {
+          "type": "string",
+          "enum": [
+            "healthcare",
+            "education",
+            "library",
+            "office",
+            "food_drink",
+            "retail",
+            "transport",
+            "fitness",
+            "entertainment",
+            "beauticians",
+            "other"
+          ]
+        },
+        "handoffToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "latitude",
+        "longitude",
+        "observedAt"
+      ],
+      "additionalProperties": false,
+      "not": {
+        "properties": {
+          "co2": false,
+          "temperature": false,
+          "humidity": false,
+          "pm25": false
+        }
+      },
+      "description": "Supply at least one of co2, temperature, humidity and pm25. A zero is a measurement."
+    }
+  }
+}

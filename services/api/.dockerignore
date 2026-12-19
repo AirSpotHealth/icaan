@@ -1,0 +1,9 @@
+.git
+.env*
+**/.env*
+*.pem
+**/*.pem
+*.key
+**/*.key
+**/*_test.go
+fly.toml

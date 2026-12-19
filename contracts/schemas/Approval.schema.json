@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/Approval",
+  "$defs": {
+    "Approval": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "deviceId",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

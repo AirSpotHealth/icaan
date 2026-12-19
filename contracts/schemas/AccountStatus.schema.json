@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/AccountStatus",
+  "$defs": {
+    "AccountStatus": {
+      "type": "object",
+      "properties": {
+        "canReview": {
+          "type": "boolean",
+          "description": "Current reviewer membership; review endpoints independently enforce permission and independent-reviewer rules."
+        }
+      },
+      "required": [
+        "canReview"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

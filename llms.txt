@@ -1,0 +1,37 @@
+# ICAAN Map
+
+> Indoor air quality map, continuous measurements and community review. See [the WP1 test record](docs/wp1-verification.md) before relying on older status notes.
+
+## Start here
+
+- [Agent instructions](AGENTS.md): local safety, service boundaries, testing and Next.js documentation requirements.
+- [README](README.md): repository purpose, pinned prerequisites, local setup and checks.
+
+## Task workflows
+
+- [Local setup skill](skills/icaan-local-setup/SKILL.md): initialise and verify a local checkout without shared production credentials.
+- [API/integration skill](skills/icaan-api-integration/SKILL.md): extend generated contracts or build a bounded uploader with correct identity, retry and publication semantics.
+- [Map-performance skill](skills/icaan-map-performance/SKILL.md): preserve one map instance, test UI/live correctness without provider usage and report measured performance accurately.
+
+## Architecture and operations
+
+- [Architecture](docs/architecture.md): component boundaries and data flow.
+- [Database](docs/database.md): schema, RLS, public projections and lifecycle invariants.
+- [API](contracts/openapi.json): OpenAPI 3.1; regenerate standalone JSON Schemas and TypeScript with pnpm generate. Verify committed exports with pnpm check:schemas.
+- [Migration](docs/migration-runbook.md): identity mapping, data reconciliation, rehearsal and rollback.
+- [Deployment](docs/deployment.md): managed hosting/recovery gates and current configuration status.
+- [Performance](docs/performance.md): measured evidence, limitations and failed/unfinished checks.
+- [Benchmarks](bench/README.md): isolated test instructions and provider-budget guards.
+
+- [Examples](examples/README.md) include a read-only CSV export, batch uploader and labelled fixtures.
+
+## Product and contribution
+
+- [Community review](docs/community-review.md): contribution, authentication and review flows.
+- [Onboarding](docs/onboarding.md): working areas and local verification.
+- [Forking](docs/forking.md): independent operator setup and third-party dependencies.
+- [Contributing](CONTRIBUTING.md): focused changes and evidence.
+- [License](LICENSE): MIT open-source license.
+- [Organizations & open handoff](contracts/openapi.json): self-service org registration (`/organizations`), device API keys, AES-256-GCM mobile handoff (`/api/v1/handoff/decrypt`), guest submissions, optional CO₂ multi-metric readings, and EXIF-stripped monitor photos.
+
+Existing AirSpot production must remain unchanged until migration/cutover is verified and authorised. Never expose secrets, bypass tenant isolation, fabricate public sensor data or claim production capacity from small fixtures. Default tests must not consume paid provider quotas. Edit OpenAPI as the contract source; scripts/write-contract.py only derives standalone schemas and must never regenerate OpenAPI itself.

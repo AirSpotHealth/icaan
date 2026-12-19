@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/UserProfile",
+  "$defs": {
+    "UserProfile": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "subject",
+        "username",
+        "displayName"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

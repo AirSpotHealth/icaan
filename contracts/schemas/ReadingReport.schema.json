@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/ReadingReport",
+  "$defs": {
+    "ReadingReport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "venueId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "value",
+            "time",
+            "location",
+            "duplicate",
+            "privacy"
+          ]
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "co2": {
+          "type": "number"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "humidity": {
+          "type": "number"
+        },
+        "pm25": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "venueId",
+        "name",
+        "reason",
+        "observedAt",
+        "current"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Append under jobs in your own protected release workflow.
+  production:
+    needs: checks
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: icaan-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-2
+      PRODUCTION_INSTANCE: ${{ vars.PRODUCTION_INSTANCE }}
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: ${{ vars.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PRODUCTION_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+      - id: login
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Publish production images and deploy their digests
+        env:
+          REGISTRY: ${{ steps.login.outputs.registry }}
+        run: bash deploy/publish-production.sh

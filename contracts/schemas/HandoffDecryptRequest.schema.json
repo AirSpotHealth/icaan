@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/HandoffDecryptRequest",
+  "$defs": {
+    "HandoffDecryptRequest": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "encryptedDeviceId": {
+          "type": "string"
+        },
+        "encryptedCo2": {
+          "type": "string"
+        },
+        "encryptedTemperature": {
+          "type": "string"
+        },
+        "encryptedHumidity": {
+          "type": "string"
+        },
+        "encryptedPm25": {
+          "type": "string"
+        },
+        "encryptedInstrument": {
+          "type": "string"
+        },
+        "compressedRecords": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Browser IANA time zone for a device-local chart timestamp without an offset."
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kid",
+        "encryptedDeviceId"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

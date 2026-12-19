@@ -1,0 +1,17 @@
+project_id = "icaan"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000/account"
+additional_redirect_urls = ["http://localhost:3000/api/account/google/callback**"]
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[auth.external.google]
+# Local CLI template only. Hosted ICAAN Google OAuth is managed in the dashboard;
+# do not push this disabled template over its configured production provider.
+enabled = false

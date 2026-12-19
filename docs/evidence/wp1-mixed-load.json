@@ -1,0 +1,138 @@
+{
+  "achievedSustainedEventsPerSecond": 16.66355035140533,
+  "ackToWebSocket": {
+    "maxMs": 1213.196375,
+    "p50Ms": 636.42325,
+    "p95Ms": 1000.2265,
+    "samples": 200000
+  },
+  "acknowledgedUploads": 2000,
+  "apiSourceSHA256": "03c7d1b2a69050b346316d8fd8c965adeb2f8314b7539d717b3962ecd581e0ae",
+  "arch": "arm64",
+  "burstSeconds": 17.944259375,
+  "burstUploadWithRetry": {
+    "maxMs": 17922.837,
+    "p50Ms": 4086.681,
+    "p95Ms": 8994.321,
+    "samples": 1000
+  },
+  "cacheState": "Existing local database cache; new isolated fixtures; no cache flush",
+  "chart": {
+    "maxMs": 192.801,
+    "p50Ms": 2.398,
+    "p95Ms": 21.574,
+    "samples": 400
+  },
+  "cpuCount": 14,
+  "database": "icaan_test",
+  "detail": {
+    "maxMs": 127.73,
+    "p50Ms": 1.792,
+    "p95Ms": 17.402,
+    "samples": 400
+  },
+  "devices": 1000,
+  "elapsedSeconds": 79.008050375,
+  "errors": 0,
+  "events": 2000,
+  "expectedEvents": 2000,
+  "goVersion": "go1.27.3",
+  "limitations": [
+    "Local loopback, API and generator share host; other containers running",
+    "2000 new events, not full 90-day dataset",
+    "WebSocket receipt, not browser paint or physical mobile",
+    "Heap/goroutine samples include API and generator; exclude race-detector native memory and database process",
+    "Upload timing includes retries; live timing begins after response received, slightly later than database commit",
+    "Single run; not a managed production capacity claim"
+  ],
+  "maxQueryDispatchLagMs": 162.85,
+  "maxUploadDispatchLagMs": 28.906,
+  "metricsPerEvent": [
+    "co2",
+    "temperature",
+    "humidity",
+    "pm25"
+  ],
+  "missingDeliveries": 0,
+  "mixedQuerySeconds": 60.005782042,
+  "os": "darwin",
+  "queryCompletionFromSchedule": {
+    "maxMs": 212.841,
+    "p50Ms": 3.843,
+    "p95Ms": 89.463,
+    "samples": 1200
+  },
+  "raceDetector": true,
+  "readClientAddresses": 100,
+  "resourceSamples": [
+    {
+      "elapsedSeconds": 0.259378583,
+      "acknowledgedUploads": 0,
+      "errors": 0,
+      "heapBytes": 6843248,
+      "goroutines": 305,
+      "poolAcquired": 0,
+      "poolWaitCount": 1,
+      "poolAcquireMs": 13.184
+    },
+    {
+      "elapsedSeconds": 30.261978166,
+      "acknowledgedUploads": 1200,
+      "errors": 0,
+      "heapBytes": 49697216,
+      "goroutines": 739,
+      "poolAcquired": 0,
+      "poolWaitCount": 5135,
+      "poolAcquireMs": 295350.659
+    },
+    {
+      "elapsedSeconds": 60.261959375,
+      "acknowledgedUploads": 1700,
+      "errors": 0,
+      "heapBytes": 44471672,
+      "goroutines": 739,
+      "poolAcquired": 0,
+      "poolWaitCount": 11033,
+      "poolAcquireMs": 652895.467
+    },
+    {
+      "elapsedSeconds": 79.212277666,
+      "acknowledgedUploads": 2000,
+      "errors": 0,
+      "heapBytes": 53425208,
+      "goroutines": 737,
+      "poolAcquired": 0,
+      "poolWaitCount": 14762,
+      "poolAcquireMs": 871360.087
+    }
+  ],
+  "retryable429": 1680,
+  "sourceDirty": "unknown",
+  "sourceRevision": "source archive",
+  "streamErrors": 0,
+  "sustainedEventsPerSecond": 16.666666666666668,
+  "sustainedMinutes": 1,
+  "sustainedSeconds": 60.011220833,
+  "sustainedUploadWithRetry": {
+    "maxMs": 237,
+    "p50Ms": 7.565,
+    "p95Ms": 99.119,
+    "samples": 1000
+  },
+  "synthetic": true,
+  "tile": {
+    "maxMs": 212.068,
+    "p50Ms": 4.725,
+    "p95Ms": 32.334,
+    "samples": 400
+  },
+  "time": "2026-12-19T03:51:36.500817Z",
+  "uploadScheduleSeconds": 60.011220125,
+  "uploadWithRetry": {
+    "maxMs": 17922.837,
+    "p50Ms": 137.399,
+    "p95Ms": 8038.691,
+    "samples": 2000
+  },
+  "viewers": 100
+}

@@ -1,0 +1,11 @@
+{
+  "id": "514589c0-5cf9-4652-89f1-675984127200",
+  "name": "Isolated example library",
+  "latitude": -33.88,
+  "longitude": 151.2,
+  "observedAt": "2026-12-18T11:25:00Z",
+  "placeType": "library",
+  "temperature": 21.8,
+  "pm25": 0,
+  "notes": "Synthetic documentation example. Never submit."
+}

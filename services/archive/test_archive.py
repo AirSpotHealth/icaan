@@ -1,0 +1,60 @@
+import tempfile,unittest
+from pathlib import Path
+from archive import verify_remote
+class CorruptStorage:
+ def download_file(self,bucket,key,path):Path(path).write_bytes(b'corrupt')
+class ArchiveTests(unittest.TestCase):
+ def test_corrupt_readback_fails_closed(self):
+  with tempfile.TemporaryDirectory() as folder:
+   with self.assertRaisesRegex(ValueError,'checksum mismatch'):
+    verify_remote(CorruptStorage(),'test','test','expected',100,folder)
+if __name__=='__main__':unittest.main()
+
+# Uses PostgreSQL/Parquet for real; only remote object transport is replaced.
+class MemoryStorage:
+ def __init__(self):self.objects={};self.corrupt=False
+ def upload_file(self,path,bucket,key,ExtraArgs=None):self.objects[key]=Path(path).read_bytes()
+ def download_file(self,bucket,key,path):Path(path).write_bytes(b'corrupt' if self.corrupt else self.objects[key])
+ def put_object(self,**kwargs):self.objects[kwargs['Key']]=kwargs['Body']
+
+class ArchiveRoundTrip(unittest.TestCase):
+ def test_verified_archive_preserves_summary_and_restores_rows(self):
+  import os,uuid,json,io
+  from unittest.mock import patch
+  from datetime import datetime,timedelta,timezone
+  import psycopg
+  import pyarrow.parquet as pq
+  from archive import run
+  dsn=os.getenv('ARCHIVE_TEST_URL')
+  if not dsn:self.skipTest('ARCHIVE_TEST_URL required for isolated PostgreSQL round trip')
+  with psycopg.connect(dsn,autocommit=True) as db:
+   self.assertEqual(db.info.dbname,'icaan_test','refusing non-test database')
+   org,venue,device,event=[uuid.uuid4() for _ in range(4)]
+   when=datetime.now(timezone.utc).replace(hour=12,minute=0,second=0,microsecond=0)-timedelta(days=95)
+   db.execute("INSERT INTO app.organizations VALUES(%s,'SYNTHETIC archive test')",(org,))
+   db.execute("INSERT INTO app.venues(id,org_id,name,location,status) VALUES(%s,%s,'SYNTHETIC archive',ST_SetSRID(ST_MakePoint(0,0),4326),'public')",(venue,org))
+   db.execute("INSERT INTO app.measurements(org_id,device_id,event_id,venue_id,observed_at,co2,temperature,humidity,pm25,source,published) VALUES(%s,%s,%s,%s,%s,812,-5,0,3.5,'synthetic-archive-test',true)",(org,device,event,venue,when))
+   storage=MemoryStorage();storage.corrupt=True
+   env={'ARCHIVE_DATABASE_URL':dsn,'R2_ENDPOINT':'https://unused.invalid','R2_BUCKET':'test','R2_ACCESS_KEY_ID':'test-only','R2_SECRET_ACCESS_KEY':'test-only'}
+   with patch.dict(os.environ,env),patch('archive.boto3.client',return_value=storage):
+    with self.assertRaisesRegex(ValueError,'checksum mismatch'):run()
+    self.assertEqual(db.execute('SELECT count(*) FROM app.measurements WHERE event_id=%s',(event,)).fetchone()[0],1)
+    storage.corrupt=False;run()
+   self.assertEqual(db.execute('SELECT count(*) FROM app.measurements WHERE event_id=%s',(event,)).fetchone()[0],0)
+   self.assertEqual(db.execute('SELECT samples,co2_sum FROM app.hourly WHERE venue_id=%s',(venue,)).fetchone(),(1,812))
+   # Public charts must still read the archived summary with a leftover dirty marker.
+   with db.transaction():
+    db.execute('SET LOCAL ROLE icaan_api')
+    chart=db.execute('SELECT * FROM app.public_history(%s,%s,%s)',(venue,when+timedelta(minutes=5),when+timedelta(minutes=55))).fetchall()
+    self.assertEqual(chart,[(when,812,1)])
+    metrics=db.execute('SELECT * FROM app.public_history_metrics(%s,%s,%s)',(venue,when+timedelta(minutes=5),when+timedelta(minutes=55))).fetchall()
+    self.assertEqual(metrics,[(when,812,1,-5,1,0,1,3.5,1)])
+   manifest=json.loads(next(v for k,v in storage.objects.items() if k.endswith('.manifest.json')))
+   rows=pq.read_table(io.BytesIO(storage.objects[manifest['key']])).to_pylist()
+   row=next(x for x in rows if x['event_id']==str(event))
+   self.assertEqual(row['co2'],812);self.assertEqual(row['observed_at'],when)
+   self.assertEqual((row['temperature'],row['humidity'],row['pm25']),(-5,0,3.5))
+   # Restore into a staging table; never merge blindly into live measurements.
+   db.execute('CREATE TEMP TABLE restored(event_id uuid,observed_at timestamptz,co2 float8)')
+   db.execute('INSERT INTO restored VALUES(%s,%s,%s)',(row['event_id'],row['observed_at'],row['co2']))
+   self.assertEqual(db.execute('SELECT event_id,co2 FROM restored').fetchone(),(event,812))

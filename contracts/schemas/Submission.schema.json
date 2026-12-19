@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/Submission",
+  "$defs": {
+    "Submission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "co2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "instrument": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "venueId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 100
+        },
+        "humidity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pm25": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reviewNote": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "published",
+            "rejected"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publishedVenueId": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Location created or reused by the publication transaction. Distinct from an optional original venue selection."
+        },
+        "revisesId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Own declined submission being corrected. Only one direct revision is allowed; a revision enters review as a new pending record."
+        },
+        "revisedById": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Existing direct revision, when this declined record has already been corrected."
+        },
+        "placeType": {
+          "type": "string",
+          "enum": [
+            "healthcare",
+            "education",
+            "library",
+            "office",
+            "food_drink",
+            "retail",
+            "transport",
+            "fitness",
+            "entertainment",
+            "beauticians",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "latitude",
+        "longitude",
+        "observedAt",
+        "instrument",
+        "notes",
+        "status",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

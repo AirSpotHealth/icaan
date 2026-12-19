@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/ReportInput",
+  "$defs": {
+    "ReportInput": {
+      "type": "object",
+      "properties": {
+        "venueId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "value",
+            "time",
+            "location",
+            "duplicate",
+            "privacy"
+          ]
+        }
+      },
+      "required": [
+        "venueId",
+        "revision",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

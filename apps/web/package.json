@@ -1,0 +1,32 @@
+{
+  "name": "@icaan/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack --port 3000",
+    "build": "next build --webpack",
+    "start": "node ../../scripts/start-web.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preview:cloudflare": "pnpm build:cloudflare && opennextjs-cloudflare preview",
+    "deploy": "pnpm build:cloudflare && opennextjs-cloudflare deploy",
+    "build:cloudflare": "node ../../scripts/build-cloudflare.mjs"
+  },
+  "dependencies": {
+    "mapbox-gl": "3.32.0",
+    "next": "16.4.5",
+    "openapi-fetch": "0.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.15",
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "22.19.0",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "tailwindcss": "4.1.18",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

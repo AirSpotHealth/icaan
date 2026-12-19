@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/Place",
+  "$defs": {
+    "Place": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "placeType": {
+          "type": "string",
+          "enum": [
+            "healthcare",
+            "education",
+            "library",
+            "office",
+            "food_drink",
+            "retail",
+            "transport",
+            "fitness",
+            "entertainment",
+            "beauticians",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "longitude",
+        "latitude",
+        "provider"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

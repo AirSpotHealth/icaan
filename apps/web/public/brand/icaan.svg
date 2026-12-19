@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>iCAAN</title>
+  <desc>The iCAAN wordmark in dark navy on a pale mint background.</desc>
+  <rect width="1024" height="1024" fill="#effaf6"/>
+  <g fill="#101a2e">
+    <circle cx="109" cy="410" r="25"/>
+    <path d="M87 458H132V635H87Z"/>
+    <path d="M340 475H293C290 448 273 432 249 432C213 432 194 462 194 514C194 565 213 595 249 595C273 595 290 580 294 554H340C335 606 300 639 249 639C186 639 146 591 146 514C146 436 187 388 249 388C300 388 336 421 340 475Z"/>
+    <path fill-rule="evenodd" d="M338 635L411 392H467L537 635H489L475 584H399L385 635ZM410 542H464L438 440H436Z"/>
+    <path fill-rule="evenodd" d="M546 635L619 392H675L745 635H697L683 584H607L593 635ZM618 542H672L646 440H644Z"/>
+    <path d="M756 635V392H801L891 551H893V392H937V635H894L802 476H801V635Z"/>
+  </g>
+</svg>

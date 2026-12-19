@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/Event",
+  "$defs": {
+    "Event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "co2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 150,
+          "description": "Optional device measurement in degrees Celsius. Community submissions have their own input limits."
+        },
+        "humidity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Optional device measurement in percent relative humidity. Community submissions have their own input limits."
+        },
+        "pm25": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Optional device measurement in micrograms per cubic metre. Community submissions have their own input limits."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Nonempty source label; service also enforces a 64-byte UTF-8 limit."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "qualityFlags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Service also enforces a 64-byte UTF-8 limit."
+          },
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "id",
+        "observedAt",
+        "co2",
+        "source",
+        "schemaVersion",
+        "qualityFlags"
+      ],
+      "additionalProperties": false,
+      "description": "Required event fields must be supplied, including explicit co2 and qualityFlags. Observation time is validated against server time: at most 89 days old and five minutes ahead. Events older than 24 hours require batch backfill=true. Timestamp window, distinct event IDs, ownership and byte-length checks are service validations beyond JSON Schema."
+    }
+  }
+}

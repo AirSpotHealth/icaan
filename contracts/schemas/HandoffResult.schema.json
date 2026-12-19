@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/HandoffResult",
+  "$defs": {
+    "HandoffResult": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "orgName": {
+          "type": "string"
+        },
+        "keyLabel": {
+          "type": "string"
+        },
+        "co2": {
+          "type": "number"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "humidity": {
+          "type": "number"
+        },
+        "pm25": {
+          "type": "number"
+        },
+        "instrument": {
+          "type": "string"
+        },
+        "records": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "ts": {
+                "type": "integer"
+              },
+              "co2": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ts",
+              "co2"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "handoffToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "deviceId",
+        "records"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

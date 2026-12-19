@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/SearchResult",
+  "$defs": {
+    "Place": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "placeType": {
+          "type": "string",
+          "enum": [
+            "healthcare",
+            "education",
+            "library",
+            "office",
+            "food_drink",
+            "retail",
+            "transport",
+            "fitness",
+            "entertainment",
+            "beauticians",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "longitude",
+        "latitude",
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "co2": {
+          "type": "number",
+          "description": "Parts per million. Omitted when the observation or bucket has no CO2 sample."
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "number",
+          "description": "Selected non-CO2 map measurement, in °C, % or µg/m³ according to the metric query. Omitted for default CO2 and ordinary venue/search responses; never falls back to an older observation."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "longitude",
+        "latitude",
+        "observedAt",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "SearchResult": {
+      "type": "object",
+      "properties": {
+        "venues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Place"
+          }
+        },
+        "externalStatus": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "disabled",
+            "unavailable",
+            "quota_exhausted",
+            "partial",
+            "rate_limited"
+          ]
+        },
+        "attribution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "venues",
+        "places",
+        "externalStatus",
+        "attribution"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

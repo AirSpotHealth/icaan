@@ -1,0 +1,19 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exact invalid Mapbox fixture and benchmark API source digests"
+regexes = [
+  '^03c7d1b2a69050b346316d8fd8c965adeb2f8314b7539d717b3962ecd581e0ae$',
+  '^f0c4451b52e5299c995d57509c03868e42f06e9b5d7666b2aeb44beb9e873e0b$',
+  '^34875f9983b1ff98462e9d5ff67c2eab3dfdf29bbb0c1c0b091ab8e29ad0c4eb$',
+  '^pk\.eyJ1IjoiaXNvbGF0ZWQtZml4dHVyZSIsImEiOiJmaXh0dXJlIn0\.invalid$',
+  '^004b448c8fcd63267a2f5b5a6ba471c25557fd01aaf215644f172d230266d479$',
+  '^15c2b72db9c6d4100c6d3b0d2f973e65f698ffbc0c8d3de7dd42c23a9dcd1570$',
+  '^2d580dc4da0067d5a3ef6754d3c3c75688b1783126fe38df15934a87b7c37951$',
+  '^7dfa958e2776ba466b01ec082fdac948ffa36f71884c6034f40cf27114331bc0$',
+  '^da1c0bbe1ff83d6c4fae7d1375bc81826d1d693261096b6044ec17c31aac4334$',
+  '^efd2b66d219edc124cdf62e0d32ac663af90c76b555da9d8d17bf0a491b46f04$',
+  '^f2f907b37ad8b1b31f19c70b0d8b36159153b8bb45e58f3c42c07021f9457ecc$',
+  '^f6538cdad2f590d52a86f3bbd4c51439e248eb806c29e111b97dd63322a13a92$',
+]

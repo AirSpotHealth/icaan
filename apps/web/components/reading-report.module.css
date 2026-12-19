@@ -1,0 +1,68 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: none;
+  padding: 0 4px;
+  background: none;
+  color: #495e69;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.form,
+.note {
+  font-size: 14px;
+  color: #263f50;
+  line-height: 1.5;
+  margin: 14px 0;
+}
+.form label {
+  font-weight: 600;
+}
+.form select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: #102435;
+  background: white;
+  border: 1px solid #c9d4db;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 46px;
+  margin: 8px 0 12px;
+}
+.form div {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.form button {
+  min-height: 44px;
+}
+.form p {
+  color: #982419;
+}
+.queue {
+  margin: 20px 0;
+  border-block: 1px solid #d9e2e6;
+  padding: 10px 0;
+}
+.queue summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+}
+.queue article {
+  padding: 14px 0;
+  border-top: 1px solid #d9e2e6;
+  overflow-wrap: anywhere;
+}
+.queue p {
+  margin: 8px 0;
+  font-size: 14px;
+}

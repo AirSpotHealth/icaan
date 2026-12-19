@@ -1,0 +1,24 @@
+# Historical reference only. Not an active ICAAN deployment blueprint.
+# Superseded by the Sydney region requirement; Render has no Sydney region.
+services:
+  - type: web
+    name: icaan-api
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    rootDir: services/api
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false
+      - key: SEARCH_DAILY_LIMIT
+        value: '2000'
+      - key: AIRSPOT_AUTH_URL
+        sync: false
+      - key: AIRSPOT_AUTH_ANON_KEY
+        sync: false
+# Production sizing and cost approval are required before using this blueprint.

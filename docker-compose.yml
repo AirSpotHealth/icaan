@@ -1,0 +1,54 @@
+name: icaan
+services:
+  db:
+    image: timescale/timescaledb-ha:pg17.5-ts2.20.3
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: icaan
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["database:/home/postgres/pgdata/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d icaan"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: {context: services/api}
+    profiles: [app]
+    environment:
+      DATABASE_URL: postgres://icaan_runtime:${API_DB_PASSWORD:?Set API_DB_PASSWORD}@db:5432/icaan?sslmode=disable
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      MAPBOX_SEARCH_TOKEN: ${MAPBOX_SEARCH_TOKEN:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      AUTO_APPROVE_ORGS: ${AUTO_APPROVE_ORGS:-false}
+      AUTO_APPROVE_SUBMISSIONS: ${AUTO_APPROVE_SUBMISSIONS:-true}
+      ICAAN_AIRSPOT_HANDOFF_JSON: ${ICAAN_AIRSPOT_HANDOFF_JSON:-}
+      SEARCH_DAILY_LIMIT: ${SEARCH_DAILY_LIMIT:-2000}
+      AIRSPOT_AUTH_URL: ${AIRSPOT_AUTH_URL:-}
+      AIRSPOT_AUTH_ANON_KEY: ${AIRSPOT_AUTH_ANON_KEY:-}
+      LEGACY_AIRSPOT_AUTH_URL: ${LEGACY_AIRSPOT_AUTH_URL:-}
+      LEGACY_AIRSPOT_AUTH_ANON_KEY: ${LEGACY_AIRSPOT_AUTH_ANON_KEY:-}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: ${NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN:-}
+    profiles: [app]
+    environment:
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      API_INTERNAL_URL: http://api:8080
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      AIRSPOT_AUTH_URL: ${AIRSPOT_AUTH_URL:-}
+      AIRSPOT_AUTH_ANON_KEY: ${AIRSPOT_AUTH_ANON_KEY:-}
+      GOOGLE_AUTH_ENABLED: ${GOOGLE_AUTH_ENABLED:-false}
+      PASSWORD_RECOVERY_ENABLED: ${PASSWORD_RECOVERY_ENABLED:-false}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  database:

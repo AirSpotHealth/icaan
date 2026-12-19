@@ -1,0 +1,96 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: max(4vw, (100vw - 1180px)/2);
+  background: white;
+  border-bottom: 1px solid #dce5e8;
+  color: #112c3b;
+}
+.bar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 64px;
+  text-decoration: none;
+  color: inherit;
+}
+.bar .brand {
+  font-size: 23px;
+  letter-spacing: -0.055em;
+  font-weight: 760;
+  gap: 5px;
+}
+.bar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 38px);
+  font-size: 14px;
+  font-weight: 550;
+}
+.bar nav a {
+  box-shadow: inset 0 -2px transparent;
+}
+.bar nav a[aria-current],
+.bar nav a:hover {
+  color: #026865;
+  box-shadow: inset 0 -2px currentColor;
+}
+.account svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 700px) {
+  .bar {
+    padding: 0 16px;
+    position: relative;
+  }
+  .bar a {
+    min-height: 52px;
+  }
+  .bar .brand {
+    font-size: 20px;
+    gap: 3px;
+  }
+  .bar nav {
+    font-size: 13px;
+    gap: 16px;
+  }
+  .bar .account span {
+    display: none;
+  }
+  .bar .account {
+    min-width: 44px;
+    margin-right: -8px;
+  }
+  .bar:has(.workspace) {
+    display: block;
+  }
+  .bar .workspace {
+    border-top: 1px solid #eef2f3;
+    justify-content: space-between;
+  }
+  .workspace a {
+    min-height: 44px;
+  }
+  .workspace .explore,
+  .workspace .account {
+    position: absolute;
+    top: 0;
+    right: 64px;
+    height: 52px;
+  }
+  .workspace .account {
+    right: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .bar {
+    padding-inline: 12px;
+  }
+  .bar nav {
+    gap: 8px;
+    font-size: 12px;
+  }
+}

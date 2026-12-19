@@ -1,0 +1,21 @@
+{
+  "name": "icaan-map",
+  "private": true,
+  "packageManager": "pnpm@10.25.0",
+  "scripts": {
+    "dev": "pnpm --filter @icaan/web dev",
+    "build": "pnpm --filter @icaan/web build",
+    "typecheck": "pnpm --filter @icaan/web typecheck",
+    "test": "pnpm --filter @icaan/web test",
+    "generate": "python3 scripts/write-contract.py && openapi-typescript contracts/openapi.json -o apps/web/lib/api.generated.ts",
+    "test:e2e": "playwright test",
+    "check:schemas": "python3 scripts/write-contract.py --check"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "3.0.0",
+    "@playwright/test": "1.64.1",
+    "openapi-typescript": "7.13.0",
+    "pbf": "5.1.2",
+    "prettier": "3.6.2"
+  }
+}

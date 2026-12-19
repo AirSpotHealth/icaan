@@ -1,0 +1,9 @@
+{$ICAAN_HOSTNAME} {
+    @api path /api/v1/* /healthz
+    handle @api {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        reverse_proxy 127.0.0.1:3000
+    }
+}

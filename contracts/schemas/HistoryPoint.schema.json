@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/HistoryPoint",
+  "$defs": {
+    "HistoryPoint": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "co2": {
+          "type": "number",
+          "description": "Parts per million. Omitted when the observation or bucket has no CO2 sample."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of CO2 samples in this hour."
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Mean temperature in °C for this hour. Omitted when no preserved measurements exist."
+        },
+        "temperatureCount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Sample count for temperature, independent of the CO2 count. Present with its mean."
+        },
+        "humidity": {
+          "type": "number",
+          "description": "Mean humidity in % for this hour. Omitted when no preserved measurements exist."
+        },
+        "humidityCount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Sample count for humidity, independent of the CO2 count. Present with its mean."
+        },
+        "pm25": {
+          "type": "number",
+          "description": "Mean pm25 in µg/m³ for this hour. Omitted when no preserved measurements exist."
+        },
+        "pm25Count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Sample count for pm25, independent of the CO2 count. Present with its mean."
+        }
+      },
+      "required": [
+        "time",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

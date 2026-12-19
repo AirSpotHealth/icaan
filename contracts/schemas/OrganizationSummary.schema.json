@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/OrganizationSummary",
+  "$defs": {
+    "DeviceSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "label": {
+          "type": "string"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "autoPublish": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "revoked",
+        "autoPublish",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "HandoffKeySummary": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "kid",
+        "label",
+        "algorithm",
+        "revoked",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "editor",
+            "viewer"
+          ]
+        },
+        "category": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewNote": {
+          "type": "string"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeviceSummary"
+          }
+        },
+        "handoffKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HandoffKeySummary"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "devices",
+        "handoffKeys"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
