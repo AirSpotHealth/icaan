@@ -28,6 +28,14 @@ test.beforeEach(async ({ context, request }, info) => {
     ),
   );
 });
+// Chromium normalises datetime-local values by omitting zero seconds.
+// Playwright requires the supplied string to match that normalised value.
+function observationTime(time: Date) {
+  return new Date(+time - time.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, time.getSeconds() === 0 ? 16 : 19);
+}
+
 async function login(page: Page, role = "participant") {
   await page.context().clearCookies();
   await page.context().addCookies([
@@ -164,11 +172,7 @@ test("guest auto-publication, private monitor photo, repeated place, stale repor
   const later = new Date(Date.now() + 60000);
   await dialog
     .getByLabel("Observation time", { exact: true })
-    .fill(
-      new Date(+later - later.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 19),
-    );
+    .fill(observationTime(later));
   await button(page, "Submit reading").click();
   await expect(dialog).toContainText("published to the map");
   await expect(
@@ -533,13 +537,10 @@ for (const guest of [true, false]) {
     await dialog.getByLabel("CO₂ reading").fill("600");
     await dialog.locator(".reading-time summary").click();
     const late = new Date(Date.now() - 3600000);
+    late.setSeconds(0, 0); // Exercise the whole-minute input format on every run.
     await dialog
       .getByLabel("Observation time", { exact: true })
-      .fill(
-        new Date(+late - late.getTimezoneOffset() * 60000)
-          .toISOString()
-          .slice(0, 19),
-      );
+      .fill(observationTime(late));
     await button(page, "Submit reading").click();
     if (guest) await button(page, "Submit as guest").click();
     await expect(dialog).toContainText("published to the map");
