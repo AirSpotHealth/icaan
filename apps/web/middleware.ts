@@ -108,6 +108,7 @@ export const config = {
     "/account",
     "/organizations",
     "/api/organizations/:path*",
+    "/api/measurements/:id/approval",
     "/api/review/organizations",
     "/my-readings",
     "/review",

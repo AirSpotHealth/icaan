@@ -6,7 +6,7 @@ Start in a [fresh clone](../README.md#local-setup). Record the tag and `git rev-
 
 In Codex select a skill with `$`. In Claude Code use the corresponding slash command, e.g. `/icaan-local-setup`. Restart the project session after checkout. Both discovery directories link to the same three folders in `skills/`. Verify them with `python3 -m unittest discover -s tests/contracts -p test_skills.py`.
 
-If the client cannot read directory symlinks, the checkout is a ZIP, or you use another assistant, paste “Read AGENTS.md and skills/NAME/SKILL.md from the repository root, then follow that workflow for this task.” Substitute the name below. Resolve any relative file references from the canonical `skills/NAME/` folder. No global installation or account connection is required.
+The demo needs a Git clone. If the client cannot read directory symlinks or you use another assistant, paste “Read AGENTS.md and skills/NAME/SKILL.md from the repository root, then follow that workflow for this task.” Substitute the name below. Resolve any relative file references from the canonical `skills/NAME/` folder. No global installation or account connection is required.
 
 ## Three independent checks
 

@@ -396,6 +396,18 @@ const server = createServer(async (req, res) => {
     return reply(req.headers.authorization ? 403 : 401, {
       error: { message: "Reviewer access required" },
     });
+  if (
+    req.url ===
+      "/api/v1/measurements/00000000-0000-4000-8000-000000000001/approval" &&
+    req.method === "POST"
+  ) {
+    if (req.headers.authorization !== `Bearer ${accessToken}`)
+      return reply(401, {});
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    decisions.push(JSON.parse(body));
+    return reply(200, { changed: true, revision: 1 });
+  }
   if (req.url === "/api/v1/submissions" && req.method === "POST") {
     let text = "";
     for await (const chunk of req) text += chunk;

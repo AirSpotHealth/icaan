@@ -54,7 +54,6 @@ cd icaan
 Use Git, Bash, OpenSSL, Node 22.18+, pnpm 10.25.0, Go 1.27.3, Docker Compose v2 and Python 3.13. Use Python 3.13 for archive/storage tests. Python 3.15 does not have wheels for the pinned archive libraries.
 
 ```sh
-export COMPOSE_PROJECT_NAME=icaan_local
 python3 scripts/init-local.py
 pnpm install --frozen-lockfile
 docker compose up -d --wait db
@@ -76,7 +75,7 @@ pnpm build
 pnpm --filter @icaan/web start
 ```
 
-Keep the same Compose project name in each terminal. For a persistent installation, [appoint a reviewer](docs/reviewer.md) and [connect a device](docs/airgradient.md). Open http://localhost:3000. The web start command serves Next's standalone build with its static assets. An empty database produces an honest empty state. Missing Mapbox credentials produce an explicit configuration notice, never a fabricated map.
+Compose uses the project name `icaan` by default. For a separate checkout, export a unique `COMPOSE_PROJECT_NAME` in each terminal before setup. For a persistent installation, [appoint a reviewer](docs/reviewer.md) and [connect a device](docs/airgradient.md). Open http://localhost:3000. The web start command serves Next's standalone build with its static assets. An empty database produces an honest empty state. Missing Mapbox credentials produce an explicit configuration notice, never a fabricated map.
 
 To run the API in Docker instead of the host Go process, complete the local database/migration steps above, stop any host API using port 8080, then run `docker compose --profile app up -d --build api`. Check `http://localhost:8080/healthz`. The API receives the configured web origin, identity settings and search budget from `.env`. To also run the web in Docker, stop any host web process using port 3000 and run `docker compose --profile app up -d --build --wait api web`. This builds the web from the frozen lockfile, so host Node/pnpm/Go are not needed for the container path; Docker Compose, Python and Bash are still needed for local setup/migrations. This local container path is not a hosted deployment. See the [clean-container rehearsal](docs/deployment.md#local-container-rehearsal).
 

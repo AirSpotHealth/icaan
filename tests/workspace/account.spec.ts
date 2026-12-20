@@ -385,3 +385,31 @@ test("an incomplete sign-in response stays retryable and account controls fit na
     }
   }
 });
+
+test("sensor approval checks origin and renews an expired session before forwarding once", async ({
+  page,
+  request,
+}) => {
+  const body = {
+    deviceId: "00000000-0000-4000-8000-000000000002",
+    observedAt: "2026-12-20T12:00:00Z",
+  };
+  const send = (origin = "http://127.0.0.1:3300") =>
+    page.request.post(
+      "/api/measurements/00000000-0000-4000-8000-000000000001/approval",
+      { data: body, headers: { Origin: origin } },
+    );
+  expect((await send("https://other.example")).status()).toBe(403);
+  await request.post("http://127.0.0.1:3301/test/reset", {
+    data: { refreshMode: "outage" },
+  });
+  expect((await send()).status()).toBe(503);
+  expect(
+    await (await request.get("http://127.0.0.1:3301/test/decisions")).json(),
+  ).toEqual([]);
+  await request.post("http://127.0.0.1:3301/test/reset", { data: {} });
+  expect((await send()).status()).toBe(200);
+  expect(
+    await (await request.get("http://127.0.0.1:3301/test/decisions")).json(),
+  ).toEqual([body]);
+});
