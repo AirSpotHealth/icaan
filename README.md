@@ -51,7 +51,9 @@ git clone https://github.com/AirSpotHealth/icaan.git
 cd icaan
 ```
 
-Use Git, Bash, OpenSSL, Node 22.18+, pnpm 10.25.0, Go 1.27.3, Docker Compose v2 and Python 3.13. Use Python 3.13 for archive/storage tests. Python 3.15 does not have wheels for the pinned archive libraries.
+Use Git, Bash, OpenSSL, Node 22.18+, pnpm 10.25.0, Go 1.27.3, Docker Compose v2 and Python 3.13. The pinned archive libraries do not have wheels for Python 3.15.
+
+Compose uses the project name `icaan` by default. For a separate checkout, export a unique `COMPOSE_PROJECT_NAME` in each terminal before setup. Keep port 55432 free. For the integration checks, stop the API and keep the migrated database empty so the checks can clone it.
 
 ```sh
 python3 scripts/init-local.py
@@ -67,17 +69,22 @@ Configure `.env` locally. Never commit it or paste keys into chat:
 - `SEARCH_DAILY_LIMIT`: total upstream request budget, not number of users/searches. Each combined lookup normally uses two credits; failures also count.
 - The AIRSPOT_AUTH variables configure the ICAAN identity provider. Leave them blank for provider-free tests. Device authentication works independently.
 
-Start the API and web in separate terminals:
+In one terminal, start the API.
 
 ```sh
 python3 scripts/run-api.py
+```
+
+In another terminal, build and start the site.
+
+```sh
 pnpm build
 pnpm --filter @icaan/web start
 ```
 
-Compose uses the project name `icaan` by default. For a separate checkout, export a unique `COMPOSE_PROJECT_NAME` in each terminal before setup. For a persistent installation, [appoint a reviewer](docs/reviewer.md) and [connect a device](docs/airgradient.md). Open http://localhost:3000. The web start command serves Next's standalone build with its static assets. An empty database produces an honest empty state. Missing Mapbox credentials produce an explicit configuration notice, never a fabricated map.
+For a persistent installation, [appoint a reviewer](docs/reviewer.md) and [connect a device](docs/airgradient.md). Open http://localhost:3000. The web start command serves Next's standalone build with its static assets. An empty database produces an honest empty state. Missing Mapbox credentials produce an explicit configuration notice, never a fabricated map.
 
-To run the API in Docker instead of the host Go process, complete the local database/migration steps above, stop any host API using port 8080, then run `docker compose --profile app up -d --build api`. Check `http://localhost:8080/healthz`. The API receives the configured web origin, identity settings and search budget from `.env`. To also run the web in Docker, stop any host web process using port 3000 and run `docker compose --profile app up -d --build --wait api web`. This builds the web from the frozen lockfile, so host Node/pnpm/Go are not needed for the container path; Docker Compose, Python and Bash are still needed for local setup/migrations. This local container path is not a hosted deployment. See the [clean-container rehearsal](docs/deployment.md#local-container-rehearsal).
+To run the API in Docker instead of the host Go process, complete the local database/migration steps above, stop any host API using port 8080, then run `docker compose --profile app up -d --build api`. Check `http://localhost:8080/healthz`. The API receives the configured web origin, identity settings and search budget from `.env`. To also run the web in Docker, stop any host web process using port 3000 and run `docker compose --profile app up -d --build --wait api web`. This builds the web from the frozen lockfile, so host Node/pnpm/Go are not needed for the container path; Docker Compose, Python and Bash are still needed for local setup/migrations. This local container path is not a hosted deployment. See the [clean-container rehearsal](docs/deployment.md#portable-web-container).
 
 A fresh checkout has no venue data. The [examples](examples/README.md) are labelled synthetic files for offline use. The participation runner creates its own disposable database. Do not copy an existing environment, backup or provider credentials into this tree.
 
