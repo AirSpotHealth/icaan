@@ -41,9 +41,12 @@ BEGIN
       AND v.status='public' FOR SHARE;
     IF NOT FOUND THEN RAISE insufficient_privilege; END IF;
   END IF;
+  -- Older deployments used a single device flag, including for already
+  -- closed assignments. Freeze every legacy interval before changing it.
+  UPDATE app.assignments SET publish_at_venue=old_policy
+    WHERE device_id=sensor AND publish_at_venue IS NULL;
   IF current_link.venue_id IS NOT NULL THEN
-    UPDATE app.assignments SET valid_during=tstzrange(lower(current_link.valid_during),starts,'[)'),
-      publish_at_venue=coalesce(current_link.publish_at_venue,old_policy)
+    UPDATE app.assignments SET valid_during=tstzrange(lower(current_link.valid_during),starts,'[)')
       WHERE device_id=sensor AND valid_during=current_link.valid_during;
   END IF;
   INSERT INTO app.assignments(device_id,venue_id,valid_during,publish_at_venue)

@@ -138,6 +138,11 @@ func TestSensorOwnerJourney(t *testing.T) {
 	if !strings.Contains(call("", "venues/"+v1+history, nil, 200), `"count":1`) {
 		t.Fatal("history")
 	}
+	// A v0.1.0 installation may have several closed intervals with no
+	// per-venue policy. A new automatic policy must not publish late data from those.
+	if _, err = admin.Exec(ctx, "INSERT INTO app.assignments(device_id,venue_id,valid_during) VALUES($1,$2,tstzrange($3,$4))", device, v1, now.Add(-3*time.Hour), now.Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
 	a["previousVenueId"] = v1
 	a["autoPublish"] = true
 	a["name"] = "Room B"
@@ -151,7 +156,12 @@ func TestSensorOwnerJourney(t *testing.T) {
 	send(late, 200)
 	current := event(-10)
 	send(current, 200)
+	legacy := event(-120)
+	send(legacy, 200)
 	pending := call(owner, assign, nil, 200)
+	if !strings.Contains(pending, legacy.ID) {
+		t.Fatal("legacy assignment acquired the new automatic policy")
+	}
 	if !strings.Contains(pending, late.ID) || !strings.Contains(pending, `"venueName":"Room A"`) || strings.Contains(pending, current.ID) || strings.Contains(pending, first.ID) {
 		t.Fatal("incorrect assignment or review policy", pending)
 	}
