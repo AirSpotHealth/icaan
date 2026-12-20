@@ -119,6 +119,17 @@ for (const [metric, value] of [
   assert.equal(decode(metric + "_empty").length, 0);
 }
 assert.equal(decode("temperature_missing").length, 0);
+const humid = decode("only_humidity");
+assert.equal(humid.length, 1);
+assert.equal(humid[0].id, published[0].id);
+assert.equal(humid[0].value, 0);
+assert.equal(humid[0].co2, undefined);
+assert.deepEqual(
+  decode("unfiltered_humidity").find((p) => p.id === humid[0].id),
+  humid[0],
+);
+assert.equal(decode("other_category").length, 0);
+assert.equal(decode("requires_co2").length, 0);
 const { tiles, points, ...report } = fixture;
 report.fileSHA256 = Object.fromEntries(
   [
@@ -126,6 +137,8 @@ report.fileSHA256 = Object.fromEntries(
     "db/migrations/017_map_label_candidates.sql",
     "db/migrations/018_map_measurements.sql",
     "db/migrations/020_tile_observation_time.sql",
+    "db/migrations/021_orgs_handoff_and_flexible_metrics.sql",
+    "db/migrations/024_place_categories.sql",
   ].map((path) => [
     path,
     createHash("sha256").update(readFileSync(path)).digest("hex"),
@@ -139,6 +152,7 @@ report.verification = {
   stableGridMatchesLive: true,
   aggregateCountsPreserved: true,
   rolledBack: true,
+  categoryAndMissingCO2: true,
   selectedMetricValuesCountsAndIsolation: true,
 };
 mkdirSync("artifacts", { recursive: true });

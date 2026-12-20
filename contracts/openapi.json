@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ICAAN API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Units: CO2 ppm, temperature Celsius, humidity percent, PM2.5 \u00b5g/m\u00b3. History ranges are half-open and at most 31 days. Ingestion accepts at most 89 days of backfill; archived imports require a separate controlled workflow."
   },
   "paths": {
@@ -2479,6 +2479,166 @@
           }
         }
       }
+    },
+    "/api/v1/organizations/{id}/devices/{deviceId}/assignment": {
+      "get": {
+        "operationId": "sensorSetup",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "airspotBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owner-only setup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensorSetup"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "assignSensor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "airspotBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved venue assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignedVenue"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale assignment, overlapping interval or invalid effective time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensorAssignment"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3622,6 +3782,13 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "venueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "venueName": {
+            "type": "string"
           }
         },
         "required": [
@@ -4091,6 +4258,179 @@
           "reason",
           "observedAt",
           "current"
+        ],
+        "additionalProperties": false
+      },
+      "SensorAssignment": {
+        "type": "object",
+        "properties": {
+          "previousVenueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "venueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -85.051128,
+            "maximum": 85.051128
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autoPublish": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "autoPublish"
+        ],
+        "additionalProperties": false,
+        "description": "Owner only. Send previousVenueId for a move or policy change. Use either an existing public organization venue ID or all three new venue fields. New venues are public. Effective time defaults to now and cannot rewrite observations.",
+        "oneOf": [
+          {
+            "required": [
+              "venueId"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "latitude"
+                  ]
+                },
+                {
+                  "required": [
+                    "longitude"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "name",
+              "latitude",
+              "longitude"
+            ],
+            "not": {
+              "required": [
+                "venueId"
+              ]
+            }
+          }
+        ]
+      },
+      "SensorSetup": {
+        "type": "object",
+        "properties": {
+          "venues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "type": "number"
+                },
+                "longitude": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "latitude",
+                "longitude"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pending": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "venueName": {
+                  "type": "string"
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "co2": {
+                  "type": "number"
+                },
+                "venueId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "temperature": {
+                  "type": "number"
+                },
+                "humidity": {
+                  "type": "number"
+                },
+                "pm25": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "venueName",
+                "observedAt",
+                "co2",
+                "venueId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "venues",
+          "pending"
+        ],
+        "additionalProperties": false
+      },
+      "AssignedVenue": {
+        "type": "object",
+        "properties": {
+          "venueId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "venueId"
         ],
         "additionalProperties": false
       }

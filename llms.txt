@@ -4,6 +4,10 @@
 
 ## Start here
 
+- [Independent AI trial](docs/independent-trial.md)
+- [Local demo and AirGradient guide](docs/airgradient.md)
+- [Reviewer setup](docs/reviewer.md)
+
 - [Agent instructions](AGENTS.md): local safety, service boundaries, testing and Next.js documentation requirements.
 - [README](README.md): repository purpose, pinned prerequisites, local setup and checks.
 

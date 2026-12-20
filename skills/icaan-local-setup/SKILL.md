@@ -5,6 +5,8 @@ description: Set up or diagnose a local ICAAN checkout and verify its documented
 
 # ICAAN local setup
 
+For an independent trial run `python3 scripts/demo.py` from a Git clone with the README prerequisites. For unattended verification install dependencies with `pnpm install --frozen-lockfile`, run `pnpm exec playwright install chromium` then `python3 scripts/demo.py --check`. Verify creation and removal of the disposable project. See [first reviewer](../../docs/reviewer.md) for a persistent installation.
+
 Work from the ICAAN repository root, identified by `package.json` name `icaan-map`. Start with [AGENTS.md](../../AGENTS.md), [onboarding](../../docs/onboarding.md) and the [README](../../README.md). Inspect current files and running processes before assuming a setup step is missing. Preserve existing environment files and unrelated changes.
 
 ## Establish the environment

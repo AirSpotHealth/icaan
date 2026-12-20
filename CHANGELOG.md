@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/AirSpotHealth/icaan/releases/tag/v0.2.0) — 2026-12-21
+
+Run `python3 scripts/demo.py` from a Git clone to try the map, approve a new organisation and publish a simulated monitor reading on your own computer. The [walkthrough](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/airgradient.md) also covers a physical AirGradient monitor. Verification used a simulator. A physical monitor still needs a field test.
+
+- Organisation owners can assign an issued key to a new or existing public venue, move sensors and choose manual or automatic publication. Late readings keep their original venue and policy.
+- The Python bridge reads the local AirGradient API and saves unacknowledged events for retry. The existing batch format is unchanged.
+- [Project skills and first contributions](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/independent-trial.md) include three tasks with expected results. Operators have a [reviewer setup guide](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/reviewer.md).
+- CI includes the offline map and disposable demo. The dense tile test now runs the installed SQL, including missing CO₂, zero humidity and venue categories.
+
+**Upgrade.** Back up and verify recovery first. Apply migration 031 before starting the updated API and web app. No new hosted services or environment variables are required. Existing assignments retain their device policy. Pause uploads during rollout. An older API cannot enforce per-interval publication policies. If rolling back after moves, keep ingestion paused until the matching API is restored or reconcile new data against a verified pre-upgrade backup. Do not drop assignment history.
+
+This source release does not change the hosted site.
+
 ## [0.1.0](https://github.com/AirSpotHealth/icaan/releases/tag/v0.1.0) — 2026-12-19
 
 First public release of iCAAN. Explore the [live map](https://icaan.io) or [run a map of your own](https://github.com/AirSpotHealth/icaan/blob/v0.1.0/README.md#local-setup).

@@ -1,5 +1,7 @@
 # Developer onboarding
 
+Start with `python3 scripts/demo.py` in a fresh Git clone for a [disposable sensor trial](airgradient.md). For a persistent installation [appoint the first reviewer](reviewer.md). See the [AI exercises](independent-trial.md) for prompts and expected results.
+
 Start with [README local setup](../README.md#local-setup), [architecture](architecture.md) and [database invariants](database.md). The project is an isolated ICAAN repository; sibling AirSpot applications and production data are outside local development changes.
 
 For a provider-free rehearsal, follow the [WP1 verification guide](wp1-verification.md) in a clean checkout. It covers the browser, the real local API, guest publication, organisation applications and recovery.

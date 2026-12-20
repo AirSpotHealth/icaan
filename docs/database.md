@@ -29,7 +29,7 @@ erDiagram
 | `identity_links` | `(source_issuer, source_subject, target_issuer)` to target subject, decision reference and revocation time | Operator-reviewed legacy account link. Runtime cannot enumerate/write the table; a narrow resolver returns active mappings after provider authentication. No automatic permission grants or email matching. |
 | `venues` | Stable UUID, location, publication status, optional provider reference | Spatial index; public/pending/private are distinct. Provider IDs are not canonical IDs. Versioned metadata/matching remains unfinished. |
 | `devices` | UUID, tenant, key hash, revoked/auto-publish flags | No raw upload secret stored; revoked credentials fail authentication. |
-| `assignments` | Device, venue, `tstzrange` | Exclusion constraint prevents overlapping assignment intervals. Historical attribution uses observation time. |
+| `assignments` | Device, venue, `tstzrange` | Exclusion constraint prevents overlapping assignment intervals. Historical attribution uses observation time. Migration 031 stores the publication policy on each interval. Existing intervals inherit the device policy until closed. |
 | `measurements` | `(device_id, observed_at, event_id)` | Time-series raw events with receipt time, source, quality, schema version and publication flag. Common metrics share one row. |
 | `event_keys` | `(device_id, event_id)`, payload hash | Retry identity survives time-key ambiguity; conflicting payloads fail. Retention must preserve the supported retry guarantee. |
 | `latest` | One row per venue | Newer eligible observations replace the whole current observation; late records enter history only. |
@@ -41,7 +41,7 @@ erDiagram
 | `reviewers` | Verified subject UUID | Independent platform review permission. Organisation ownership does not grant this role; self-review is denied. |
 | `search_usage` | UTC day and consumed upstream credits | Shared API search budget across Mapbox Search Box and Geoapify fallback. |
 | `handoff_keys` | `kid`, `org_id`, AES-256-GCM key, `auto_publish`, `revoked` | Migration 021/022. Encrypted device handoff verification with optional trusted auto-publish; RLS-isolated per organisation. |
-| `guest_submission_rate` | `(ip_hash, day)` | Migration 022. Caps unauthenticated guest submissions at 20/day per hashed IP; guest readings enter moderation unless backed by an auto-publish handoff key. |
+| `guest_submission_rate` | `(ip_hash, day)` | Migration 022. Caps unauthenticated guest submissions at 20/day per hashed IP; see [current publication policy](deployment.md#publication-policy). |
 | `profiles` | `subject`, unique `@username`, `display_name` | Migration 023. Optional contributor identity displayed in moderation and account views. |
 | `submission_photos` | `id`, `(subject, submission_id)`, `content_type`, `bytes` (≤ 512 KiB) | Migration 023. Private EXIF-stripped JPEG attachments accessible only to the submitting owner and independent reviewers. |
 | `reading_reports` | Unique venue, revision and reason | Private snapshot of the public reading at the time of the report. Reviewers can acknowledge it without changing history. |

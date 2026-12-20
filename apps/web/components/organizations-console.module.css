@@ -288,3 +288,27 @@
     padding-inline: 10px;
   }
 }
+
+.sensor,
+.sensorNotice {
+  flex-basis: 100%;
+  min-width: 0;
+  order: 1;
+  display: grid;
+  gap: 12px;
+  padding-block: 10px;
+  border-top: 1px solid #dce5ea;
+}
+.sensorNotice {
+  color: #047857;
+}
+.sensor .inlineRow {
+  justify-content: space-between;
+}
+.sensor label {
+  min-width: 0;
+}
+.sensor input[type="checkbox"] {
+  vertical-align: middle;
+  accent-color: #047857;
+}

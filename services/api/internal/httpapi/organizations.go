@@ -193,3 +193,34 @@ func (s *Server) guestSubmission(w http.ResponseWriter, r *http.Request) {
 	}
 	write(w, 200, res)
 }
+
+func (s *Server) sensorSetup(w http.ResponseWriter, r *http.Request) {
+	subject, err := s.subject(r)
+	if err != nil {
+		fail(w, 401, "unauthorized", "Sign in to manage sensors")
+		return
+	}
+	var change *services.SensorAssignment
+	if r.Method == "POST" {
+		raw, e := readInput(http.MaxBytesReader(w, r.Body, 4096))
+		_, fieldErr := inputObject(raw, sensorAssignmentFields)
+		change = &services.SensorAssignment{}
+		if e != nil || fieldErr != nil || decodeInputModel(raw, change) != nil || !change.Valid() {
+			fail(w, 400, "invalid_assignment", "Choose an existing venue or enter a name and valid coordinates")
+			return
+		}
+	}
+	data, err := s.store.SensorSetup(r.Context(), subject, r.PathValue("id"), r.PathValue("deviceId"), change)
+	switch {
+	case errors.Is(err, services.ErrForbidden):
+		fail(w, 403, "forbidden", "An approved organization owner, active device and authorized public venue are required")
+	case errors.Is(err, services.ErrConflict):
+		fail(w, 409, "assignment_conflict", "Refresh the device and choose a time after its last reading, no more than 89 days ago and not in the future")
+	case errors.Is(err, services.ErrInvalidSelection):
+		fail(w, 400, "invalid_assignment", "Check the venue and coordinates")
+	case err != nil:
+		internal(w, err)
+	default:
+		write(w, 200, data)
+	}
+}

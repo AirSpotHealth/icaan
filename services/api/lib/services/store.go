@@ -106,15 +106,23 @@ func (s *Store) Ingest(ctx context.Context, p Principal, b Batch) (Result, error
 			continue
 		}
 		var venue string
-		err = tx.QueryRow(ctx, "SELECT a.venue_id FROM app.assignments a JOIN app.venues v ON v.id=a.venue_id WHERE a.device_id=$1 AND a.valid_during @> $2::timestamptz AND v.org_id=$3", p.DeviceID, event.ObservedAt, p.OrgID).Scan(&venue)
-		if err != nil {
+		var atVenue *bool
+		err = tx.QueryRow(ctx, "SELECT a.venue_id,a.publish_at_venue FROM app.assignments a JOIN app.venues v ON v.id=a.venue_id WHERE a.device_id=$1 AND a.valid_during @> $2::timestamptz AND v.org_id=$3", p.DeviceID, event.ObservedAt, p.OrgID).Scan(&venue, &atVenue)
+		if errors.Is(err, pgx.ErrNoRows) {
 			return result, ErrForbidden
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO app.measurements(org_id,device_id,event_id,venue_id,observed_at,co2,temperature,humidity,pm25,source,schema_version,quality_flags,published) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`, p.OrgID, p.DeviceID, event.ID, venue, event.ObservedAt, event.CO2, event.Temperature, event.Humidity, event.PM25, event.Source, event.SchemaVersion, event.QualityFlags, publish)
 		if err != nil {
 			return result, err
 		}
-		if publish {
+		eligible := publish
+		if atVenue != nil {
+			eligible = *atVenue
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO app.measurements(org_id,device_id,event_id,venue_id,observed_at,co2,temperature,humidity,pm25,source,schema_version,quality_flags,published) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`, p.OrgID, p.DeviceID, event.ID, venue, event.ObservedAt, event.CO2, event.Temperature, event.Humidity, event.PM25, event.Source, event.SchemaVersion, event.QualityFlags, eligible)
+		if err != nil {
+			return result, err
+		}
+		if eligible {
 			_, err = tx.Exec(ctx, `INSERT INTO app.latest(venue_id,org_id,device_id,event_id,observed_at,co2,temperature,humidity,pm25,revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(venue_id) DO UPDATE SET device_id=excluded.device_id,event_id=excluded.event_id,observed_at=excluded.observed_at,co2=excluded.co2,temperature=excluded.temperature,humidity=excluded.humidity,pm25=excluded.pm25,revision=excluded.revision WHERE (excluded.observed_at,excluded.event_id)>(app.latest.observed_at,app.latest.event_id)`, venue, p.OrgID, p.DeviceID, event.ID, event.ObservedAt, event.CO2, event.Temperature, event.Humidity, event.PM25, result.Revision)
 			if err != nil {
 				return result, err

@@ -77,6 +77,8 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("POST /api/v1/organizations", s.organizations)
 	m.HandleFunc("GET /api/v1/review/organizations", s.reviewOrganizations)
 	m.HandleFunc("POST /api/v1/review/organizations", s.reviewOrganizations)
+	m.HandleFunc("GET /api/v1/organizations/{id}/devices/{deviceId}/assignment", s.sensorSetup)
+	m.HandleFunc("POST /api/v1/organizations/{id}/devices/{deviceId}/assignment", s.sensorSetup)
 	m.HandleFunc("POST /api/v1/organizations/{id}/devices", s.createOrgDevice)
 	m.HandleFunc("POST /api/v1/organizations/{id}/devices/{deviceId}/revoke", s.revokeOrgDevice)
 	m.HandleFunc("POST /api/v1/organizations/{id}/handoff-keys", s.createOrgHandoffKey)

@@ -1,5 +1,7 @@
 # Device upload example
 
+Use the [AirGradient walkthrough](../docs/airgradient.md) to issue a key, assign a venue, read a local monitor and publish the first measurement. A device key alone cannot upload.
+
 `upload_batch.py` is a dependency-free Python 3 example for authenticated HTTPS batch ingestion. It sends an existing file and preserves its bytes and event IDs on every retry. It does not fabricate sensor values, generate identities, alter observation times or provision devices.
 
 From the repository root, inspect the bundled **synthetic documentation fixture** without making a network request:

@@ -334,13 +334,15 @@ function MapWorkspace({
             />
           )}
         </div>
-        {status !== "Connecting" && status !== "Live · connected" && (
-          <div className="map-problem" role="status">
-            {status.includes("Reconnecting") || status.includes("interrupted")
-              ? "Updates paused. Displayed readings may be out of date."
-              : "Some map information is unavailable. Please try again shortly."}
-          </div>
-        )}
+        {status !== "Map configuration required" &&
+          status !== "Connecting" &&
+          status !== "Live · connected" && (
+            <div className="map-problem" role="status">
+              {status.includes("Reconnecting") || status.includes("interrupted")
+                ? "Updates paused. Displayed readings may be out of date."
+                : "Some map information is unavailable. Please try again shortly."}
+            </div>
+          )}
         {!selection && !listOpen && (
           <div className="map-actions">
             {adding && (

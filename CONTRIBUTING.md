@@ -1,5 +1,7 @@
 # Contributing to ICAAN
 
+Looking for a first task? Try the [CSV exercise or an AirGradient hardware check](docs/independent-trial.md#first-contributions). Include reproduction steps and describe where you needed help.
+
 This repository is under active implementation. See [verification guide](docs/wp1-verification.md), [onboarding](docs/onboarding.md) and [architecture](docs/architecture.md). The project uses the [MIT licence](LICENSE). The contribution instructions do not grant a licence to third-party code, datasets or branding.
 
 ## Propose and implement a change

@@ -49,7 +49,7 @@ jobs:
           # Deliberately invalid public fixture token; never use/deploy this CI build.
           # Browser tests intercept providers and need no hosted credentials.
           NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: pk.eyJ1IjoiaXNvbGF0ZWQtZml4dHVyZSIsImEiOiJmaXh0dXJlIn0.invalid
-          NEXT_PUBLIC_API_URL: http://localhost:8080
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:3301
         run: pnpm typecheck && pnpm test && pnpm build
       - name: Verify deployment artifact excludes server credentials
         run: |
@@ -57,6 +57,10 @@ jobs:
           pnpm --filter @icaan/web build:cloudflare --skipNextBuild
       - name: Install Chromium for isolated UI checks
         run: pnpm exec playwright install --with-deps chromium
+      - name: Rehearse disposable AirGradient setup
+        run: python3 scripts/demo.py --check
+      - name: Verify provider-free map interactions
+        run: pnpm exec playwright test --config playwright.offline.config.ts --reporter=line
       - name: Verify account, reading and review journeys
         id: workspace-browser
         run: pnpm exec playwright test --config playwright.workspace.config.ts --reporter=line

@@ -1,6 +1,6 @@
 # Verification and reproducible tests
 
-The following checks were recorded on 19 December 2026 using the Sydney pilot and isolated development builds. The public tree includes all 30 migrations and the subsequent AirSpot link handling changes. The numbers below describe specific runs. Use the CI results on your revision for current checks.
+The following checks were recorded on 19 December 2026 using the Sydney pilot and isolated development builds. That snapshot covered migrations 001–030. Version 0.2.0 adds migration 031 and a [separate device walkthrough](airgradient.md). The numbers below describe specific runs. Use the CI results on your revision for current checks.
 
 ## What a contributor can run
 

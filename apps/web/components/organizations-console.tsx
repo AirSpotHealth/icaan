@@ -3,13 +3,9 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import styles from "./organizations-console.module.css";
 
-type OrgDevice = {
-  id: string;
-  label: string;
-  revoked: boolean;
-  autoPublish: boolean;
-  createdAt: string;
-};
+import type { components } from "@/lib/api.generated";
+import { SensorSetup } from "./sensor-setup";
+type OrgDevice = components["schemas"]["DeviceSummary"];
 
 type OrgHandoffKey = {
   kid: string;
@@ -465,7 +461,18 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
                   <div>
                     <h3>Device API keys (automated REST uploads)</h3>
                     <p className={styles.muted}>
-                      Authenticate automated batches to{" "}
+                      Save the key, then have the owner assign a public venue
+                      before the first upload.{" "}
+                      <a
+                        href="https://github.com/AirSpotHealth/icaan/blob/main/docs/airgradient.md"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Connect an AirGradient monitor
+                      </a>
+                    </p>
+                    <p className={styles.muted}>
+                      Send batches to{" "}
                       <code>POST /api/v1/measurements/batches</code> using{" "}
                       <code>Authorization: Device &lt;apiKey&gt;</code>.
                     </p>
@@ -500,8 +507,22 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
                           <span>
                             <strong>{d.label || "Unnamed device"}</strong> (
                             <code>{d.id}</code>) —{" "}
-                            {d.revoked ? "Revoked" : "Active"}
+                            {d.revoked
+                              ? "Revoked"
+                              : d.venueId
+                                ? d.venueName +
+                                  (d.autoPublish
+                                    ? " · Automatic publication"
+                                    : " · Owner review")
+                                : "Needs a venue"}
                           </span>
+                          {!d.revoked && org.role === "owner" && (
+                            <SensorSetup
+                              org={org.id}
+                              device={d}
+                              reload={load}
+                            />
+                          )}
                           {!d.revoked && (
                             <button
                               type="button"

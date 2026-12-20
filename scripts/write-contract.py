@@ -16,7 +16,8 @@ SCHEMA_ARRAYS = ("allOf", "anyOf", "oneOf", "prefixItems")
 SCHEMA_MAPS = ("properties", "patternProperties", "dependentSchemas", "$defs")
 INPUT_OBJECTS = {"Batch": "batchInputFields", "Event": "eventInputFields",
                  "GuestInput": "guestInputFields", "SubmissionInput": "submissionInputFields",
-                 "ReportInput": "reportInputFields", "CheckReport": "checkReportFields"}
+                 "ReportInput": "reportInputFields", "CheckReport": "checkReportFields",
+                 "SensorAssignment": "sensorAssignmentFields"}
 
 
 def go_input_fields(schemas):

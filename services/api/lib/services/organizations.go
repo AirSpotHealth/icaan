@@ -23,6 +23,8 @@ import (
 )
 
 type OrgDevice struct {
+	VenueID     string    `json:"venueId,omitempty"`
+	VenueName   string    `json:"venueName,omitempty"`
 	ID          string    `json:"id"`
 	Label       string    `json:"label"`
 	Revoked     bool      `json:"revoked"`

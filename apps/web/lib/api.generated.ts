@@ -1176,6 +1176,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/devices/{deviceId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sensorSetup"];
+        put?: never;
+        post: operations["assignSensor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1492,6 +1508,9 @@ export interface components {
             autoPublish: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            venueId?: string;
+            venueName?: string;
         };
         HandoffKeySummary: {
             kid: string;
@@ -1618,6 +1637,45 @@ export interface components {
             temperature?: number;
             humidity?: number;
             pm25?: number;
+        };
+        /** @description Owner only. Send previousVenueId for a move or policy change. Use either an existing public organization venue ID or all three new venue fields. New venues are public. Effective time defaults to now and cannot rewrite observations. */
+        SensorAssignment: {
+            /** Format: uuid */
+            previousVenueId?: string;
+            /** Format: uuid */
+            venueId?: string;
+            name?: string;
+            latitude?: number;
+            longitude?: number;
+            /** Format: date-time */
+            effectiveAt?: string;
+            autoPublish: boolean;
+        } & (unknown | unknown);
+        SensorSetup: {
+            venues: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                latitude: number;
+                longitude: number;
+            }[];
+            pending: {
+                /** Format: uuid */
+                id: string;
+                venueName: string;
+                /** Format: date-time */
+                observedAt: string;
+                co2: number;
+                /** Format: uuid */
+                venueId: string;
+                temperature?: number;
+                humidity?: number;
+                pm25?: number;
+            }[];
+        };
+        AssignedVenue: {
+            /** Format: uuid */
+            venueId: string;
         };
     };
     responses: never;
@@ -2405,6 +2463,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Request limit reached */
+            429: {
+                headers: {
+                    /** @description Seconds until retry */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Structured error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    sensorSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-only setup */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorSetup"];
+                };
+            };
+            /** @description Request limit reached */
+            429: {
+                headers: {
+                    /** @description Seconds until retry */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Structured error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    assignSensor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensorAssignment"];
+            };
+        };
+        responses: {
+            /** @description Saved venue assignment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignedVenue"];
+                };
+            };
+            /** @description Stale assignment, overlapping interval or invalid effective time */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description Request limit reached */
             429: {

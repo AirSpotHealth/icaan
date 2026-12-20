@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/SensorSetup",
+  "$defs": {
+    "SensorSetup": {
+      "type": "object",
+      "properties": {
+        "venues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "latitude",
+              "longitude"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pending": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "venueName": {
+                "type": "string"
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "co2": {
+                "type": "number"
+              },
+              "venueId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "temperature": {
+                "type": "number"
+              },
+              "humidity": {
+                "type": "number"
+              },
+              "pm25": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "venueName",
+              "observedAt",
+              "co2",
+              "venueId"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "venues",
+        "pending"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

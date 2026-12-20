@@ -22,12 +22,16 @@ Use a stable production build. Stop/rebuild/restart deliberately; never run a bu
 Default browser fixtures block external Mapbox/Geoapify calls. Keep those guards; a styling or interaction check needs no paid provider requests. Suitable targeted checks include:
 
 ```sh
-pnpm exec playwright test tests/contribute.spec.ts tests/map-measurements.spec.ts
-pnpm exec playwright test tests/map-reading-labels.spec.ts
-node tests/database/map-labels.mjs
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=pk.isolated-browser-tests NEXT_PUBLIC_API_URL=http://127.0.0.1:3301 pnpm build
+pnpm exec playwright test --config playwright.offline.config.ts tests/map-measurements.spec.ts tests/map-reading-labels.spec.ts
+pnpm exec playwright test --config playwright.workspace.config.ts tests/contribute.spec.ts
 ```
 
-The browser cases need the running API/web specified in README; the tile check needs isolated `icaan_test` and `psycopg`. If the default Python lacks it, set `ICAAN_TEST_PYTHON` to a Python 3.13 environment installed from `services/archive/requirements.txt`, following the benchmark guide. Inspect each test's prerequisites before running it. Fixture rendering is useful for correctness but cannot establish real basemap load time.
+Run in a separate clean checkout with ports 3300–3302 free. Each configuration starts its own servers. Never deploy this build. Omit the file names to run all cases in that configuration.
+
+The separate `node tests/database/map-labels.mjs` tile check needs isolated `icaan_test` and `psycopg`. If the default Python lacks it, set `ICAAN_TEST_PYTHON` to a Python 3.13 environment installed from `services/archive/requirements.txt`, following the benchmark guide. Inspect each test's prerequisites before running it. Fixture rendering is useful for correctness but cannot establish real basemap load time.
 
 For a backend/live change, use the local mixed-load runner when relevant:
 

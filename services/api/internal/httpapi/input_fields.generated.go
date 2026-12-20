@@ -64,3 +64,13 @@ var reportInputFields = objectFields{
 var checkReportFields = objectFields{
 	"id": true,
 }
+
+var sensorAssignmentFields = objectFields{
+	"autoPublish":     true,
+	"effectiveAt":     false,
+	"latitude":        false,
+	"longitude":       false,
+	"name":            false,
+	"previousVenueId": false,
+	"venueId":         false,
+}

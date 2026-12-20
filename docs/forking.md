@@ -1,5 +1,7 @@
 # Independent deployment and forking guide
 
+To run locally without providers, start with the [disposable demo](airgradient.md). For your own instance [appoint a reviewer](reviewer.md) before opening organisation applications.
+
 Start with the [MIT licence](../LICENSE) and [third-party notices](../THIRD_PARTY.md). Retain the copyright and licence notice when redistributing project code. The [WP1 rehearsal](wp1-verification.md) describes setup from a source archive and a small extension. Independent production hosting requires your own configuration.
 
 ## Operator-owned configuration

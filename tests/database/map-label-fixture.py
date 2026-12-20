@@ -1,4 +1,4 @@
-"""Rollback-only tile comparison. Fixed local test DB; never persists synthetic venues."""
+"""Rollback-only current tile test. Fixed local test DB; never persists synthetic venues."""
 import base64
 import json
 import math
@@ -15,8 +15,6 @@ env = dict(line.split('=', 1) for line in (root / '.env').read_text().splitlines
 z = 15
 x = math.floor((151.2 + 180) / 360 * 2**z)
 y = math.floor((1 - math.asinh(math.tan(math.radians(-33.88))) / math.pi) / 2 * 2**z)
-old = (root / 'db/migrations/008_map_filters.sql').read_text().replace('CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION')
-new = (root / 'db/migrations/020_tile_observation_time.sql').read_text()
 conn = psycopg.connect(host='127.0.0.1', port=55432, dbname='icaan_test', user='postgres', password=env['POSTGRES_PASSWORD'])
 org = str(uuid.uuid4())
 try:
@@ -57,25 +55,10 @@ try:
             else:
                 cur.execute('SELECT app.metric_tile(%s,%s,%s,%s,%s,%s,%s,%s)', (zoom,tx,ty,low,high,since,until,metric))
             result = bytes(cur.fetchone()[0])
-            if current_tile:
-                tile_times.append((time.perf_counter() - started) * 1000)
+            tile_times.append((time.perf_counter() - started) * 1000)
             return result
         runs=[]
-        for mode, sql in [('circles',old),('bounded_labels',new),('bounded_labels',new),('circles',old)]:
-            current_tile = mode == "bounded_labels"
-            cur.execute(sql)
-            cur.execute('SET LOCAL ROLE icaan_api')
-            for _ in range(2): tile()
-            times=[]
-            for _ in range(15):
-                start=time.perf_counter()
-                data=tile()
-                times.append((time.perf_counter()-start)*1000)
-            runs.append(dict(mode=mode,samplesMs=times,medianMs=statistics.median(times),p95Ms=sorted(times)[math.ceil(.95*len(times))-1],tileBytes=len(data)))
-            cur.execute('RESET ROLE')
-        cur.execute(new)
         cur.execute('SET LOCAL ROLE icaan_api')
-        current_tile = True
         cases = dict(street=tile(), filtered=tile(low=25000,high=25000),
           dated=tile(since='2020-01-02',until='2020-01-03'),
           broad=tile(12,x//8,y//8), empty=tile(low=99999,high=100000),
@@ -113,11 +96,21 @@ try:
         cur.execute('SELECT count(*) FROM app.latest WHERE org_id=%s', (org,))
         assert cur.fetchone()[0] == 0
         cur.execute('RESET ROLE')
+        # Exercise the installed flexible-metric and category functions without
+        # replacing any SQL. Hidden controls deliberately share the category.
+        cur.execute("UPDATE app.venues SET place_type='library' WHERE org_id=%s AND (id=%s OR status<>'public')",(org,history_venue))
+        cur.execute("UPDATE app.latest SET co2=NULL WHERE venue_id=%s",(history_venue,))
+        cur.execute('SET LOCAL ROLE icaan_api')
+        for name,category,minimum in [('only_humidity','library',0),('other_category','office',0),('requires_co2','library',1)]:
+            cur.execute("SELECT app.metric_tile_by_type(%s,%s,%s,%s,100000,NULL,NULL,'humidity',%s)",(z,x,y,minimum,category))
+            cases[name]=bytes(cur.fetchone()[0])
+        cases['unfiltered_humidity']=tile(low=0,high=100000,metric='humidity')
+        cur.execute('RESET ROLE')
         checkout = (root / '.git').exists()
         report=dict(source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip() if checkout else 'source archive',
           workingTree=subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True).strip() != '' if checkout else None,timestamp=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
           host=platform.platform(),postgres=version,dataset='10000 public + 2 private/pending; one street tile; rollback-only',
-          scope='Warm local tile query, loopback transfer, 15 samples per ABBA block. Not full 90-day capacity or production load.',
+          scope='Warm local tile query, loopback transfer, 15 samples per installed query block. Not full 90-day capacity or production load.',
           querySamplesMs=query_times,z=z,x=x,y=y,runs=runs,points=points,tiles={key:base64.b64encode(value).decode() for key,value in cases.items()})
 finally:
     conn.rollback()

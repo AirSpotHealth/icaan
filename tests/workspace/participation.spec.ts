@@ -177,7 +177,47 @@ test("Google return, new organization, review, access controls, issue and revoke
   await button(page, "Close registration").click();
   for (const kind of ["device", "handoff"]) {
     await card.getByText("Generate " + kind + " key").click();
+    const codes = page.getByRole("status").locator("code");
+    const deviceId = await codes.nth(0).innerText();
+    const key = await codes.nth(1).innerText();
     await button(page, "I have saved this key").click();
+    if (kind === "device") {
+      await expect(card).toContainText("Needs a venue");
+      await card.getByText("Assign venue").click();
+      await card.getByLabel("Venue name").fill("Isolated public room");
+      await card.getByLabel("Latitude").fill("-33.88");
+      await card.getByLabel("Longitude").fill("151.2");
+      await card.getByText("Save venue").click();
+      await expect(card).toContainText("Isolated public room · Owner review");
+      const orgs = await (await page.request.get("/api/organizations")).json();
+      const venue = orgs.find((item: { id: string }) => item.id === org.id)
+        .devices[0].venueId;
+      const endpoint = api + "/api/v1/venues/" + venue;
+      const event = {
+        id: randomUUID(),
+        observedAt: new Date().toISOString(),
+        co2: 602,
+        humidity: 0,
+        source: "Isolated sensor",
+        schemaVersion: 1,
+        qualityFlags: [],
+      };
+      const send = () =>
+        request.post(api + "/api/v1/measurements/batches", {
+          headers: { authorization: "Device " + key },
+          data: { deviceId, events: [event], backfill: false },
+        });
+      expect(await (await send()).json()).toMatchObject({ accepted: 1 });
+      expect(await (await send()).json()).toMatchObject({ duplicates: 1 });
+      expect((await request.get(endpoint)).status()).toBe(404);
+      await card.getByText("Manage sensor").click();
+      await expect(card).toContainText("602 ppm");
+      await card.getByText("Publish reading").click();
+      await expect(card).toContainText("Published at Isolated public room.");
+      await expect(card.getByText("Publish reading")).toHaveCount(0);
+      expect((await request.get(endpoint)).status()).toBe(200);
+      await card.getByText("Close setup").click();
+    }
     await card.getByText("Revoke", { exact: true }).click();
     await expect(card.locator("li").filter({ hasText: "Revoked" })).toHaveCount(
       kind === "device" ? 1 : 2,
