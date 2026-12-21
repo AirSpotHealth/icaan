@@ -118,6 +118,7 @@ export function ReviewQueue({
           id: row.id,
           decision,
           note: draft.note,
+          matchChoice: decision === "published" ? draft.matchChoice : undefined,
         }),
         signal: AbortSignal.timeout(15000),
       });
@@ -222,8 +223,7 @@ export function ReviewQueue({
                             : item.humidity != null
                               ? `${item.humidity}% RH`
                               : "Reading"}{" "}
-                      ·{" "}
-                      {item.venueId ? "Existing location" : "New location"}
+                      · {item.venueId ? "Existing location" : "New location"}
                     </span>
                     <ObservationTime value={item.observedAt} />
                   </button>

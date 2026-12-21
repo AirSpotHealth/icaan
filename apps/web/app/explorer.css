@@ -1502,3 +1502,31 @@ summary:focus-visible {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.history-custom { margin: 10px 0; font-size: 14px; }
+.history-custom summary { cursor: pointer; font-weight: 600; }
+.history-custom form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; padding: 12px 0; }
+.history-custom label { display: grid; gap: 4px; min-width: 0; }
+.history-custom input { font: inherit; color: inherit; background: transparent; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+
+.reading-credit {
+  margin-block: 10px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.reading-credit b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.map-stage .basemap-notice[data-local="1"] {
+  inset: auto 66px 16px auto;
+  width: fit-content;
+  font-size: 12px;
+  background: #fff;
+  color: var(--muted);
+}

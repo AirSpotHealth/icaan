@@ -3,13 +3,16 @@ export type HourlyReading = components["schemas"]["HistoryPoint"];
 export type HistoryDays = 1 | 7 | 30;
 
 /** Split at missing hours so the chart never invents continuous evidence. */
-export function historySegments<T extends { time: string }>(readings: T[]) {
+export function historySegments<T extends { time: string }>(
+  readings: T[],
+  interval = 3600000,
+) {
   const segments: T[][] = [];
   for (const reading of readings) {
     const previous = segments.at(-1)?.at(-1);
     if (
       !previous ||
-      Date.parse(reading.time) - Date.parse(previous.time) > 3600000
+      Date.parse(reading.time) - Date.parse(previous.time) > interval
     ) {
       segments.push([reading]);
     } else {

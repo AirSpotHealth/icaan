@@ -20,7 +20,12 @@ for r in records:
  samples=r.get('co2readings') or []
  if not samples or not r.get('startOfMeasurement'):continue
  original=datetime.fromisoformat(r['startOfMeasurement']);assumed=original.tzinfo is None
- if assumed:original=original.replace(tzinfo=ZoneInfo(args.timezone))
+ if assumed:
+  zone=ZoneInfo(args.timezone)
+  candidates={original.replace(tzinfo=zone,fold=fold).astimezone(timezone.utc) for fold in (0,1)}
+  valid=[instant for instant in candidates if instant.astimezone(zone).replace(tzinfo=None)==original]
+  if len(valid)!=1:raise SystemExit("Ambiguous or nonexistent local measurement time requires review")
+  original=valid[0]
  original=original.astimezone(timezone.utc)
  venue=uid(f"osm:{r['nwrtype']}:{r['nwrID']}");device=uid('indoorco2map:'+str(seen)+':'+r['startOfMeasurement']);key=hashlib.sha256(device.encode()).hexdigest()
  print(f"INSERT INTO app.venues(id,org_id,name,address,location,status,provider,provider_id) VALUES({quote(venue)},{quote(org)},{quote(r.get('name') or 'Unnamed venue')},{quote(r.get('nuts3Name',''))},ST_SetSRID(ST_MakePoint({float(r['longitude'])},{float(r['latitude'])}),4326),'public','osm',{quote(str(r['nwrtype'])+str(r['nwrID']))}) ON CONFLICT DO NOTHING;")

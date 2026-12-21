@@ -32,7 +32,7 @@ export function locationCSV(
       point.latitude,
       point.longitude,
       metric === "co2" ? (point.co2 ?? "") : (point.value ?? ""),
-      point.observedAt,
+      point.observedAt ?? "",
     ]),
   ];
   return (

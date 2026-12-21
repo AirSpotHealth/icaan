@@ -13,7 +13,6 @@ import uuid
 
 VERSION = 1
 PROJECT = "example-source-project"
-NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://map.airspothealth.com/" + PROJECT)
 METRICS = {
     "co2": ("ppm", 0, 100000),
     "temperature": ("°C", -80, 100),
@@ -83,13 +82,14 @@ def source_hash(row):
     return digest(normalized)
 
 
-def prepare(snapshot, mapping):
+def prepare(snapshot, mapping, *, expected_project=PROJECT):
     if not isinstance(snapshot, dict) or not isinstance(mapping, dict):
         raise Rejected("invalid_envelope")
     for document in (snapshot, mapping):
-        if type(document.get("version")) is not int or document["version"] != VERSION or document.get("sourceProject") != PROJECT:
+        if type(document.get("version")) is not int or document["version"] != VERSION or document.get("sourceProject") != expected_project:
             raise Rejected("unsupported_source_or_version")
     permission = text(snapshot.get("permissionReference"), 500, True)
+    namespace = uuid.uuid5(uuid.NAMESPACE_URL, "https://map.airspothealth.com/" + expected_project)
     captured = timestamp(snapshot.get("snapshotAt"))
     if type(snapshot.get("completeSnapshot")) is not bool:
         raise Rejected("snapshot_coverage_required")
@@ -175,8 +175,8 @@ def prepare(snapshot, mapping):
                 if not isinstance(value.get("unit"), str) or value["unit"].replace("μ", "µ") != unit:
                     raise Rejected("unverified_unit")
                 metrics[metric] = number(value.get("value"), low, high)
-            if "co2" not in metrics:
-                raise Rejected("co2_required_by_target")
+            if not metrics:
+                raise Rejected("empty_measurements")
             source_device = row.get("device_id")
             if source_device is not None:
                 text(source_device, 200, True)
@@ -185,9 +185,10 @@ def prepare(snapshot, mapping):
                 "sourceId": source_id, "sourceRecordSHA256": checksum,
                 "sourceDeviceId": source_device, "sourceStatus": row["status"],
                 "orgId": venue["orgId"], "venueId": venue["id"],
-                "deviceId": str(uuid.uuid5(NAMESPACE, device_key)),
-                "eventId": str(uuid.uuid5(NAMESPACE, "event:" + source_id)),
+                "deviceId": str(uuid.uuid5(namespace, device_key)),
+                "eventId": source_id,
                 "observedAt": observed, "sourceReceivedAt": received,
+                "originalObservedAt": row["timestamp"], "originalReceivedAt": row["created_at"],
                 "measurements": metrics, "source": "airspot_map_import",
                 "schemaVersion": 1, "qualityFlags": ["legacy_import"],
             })
@@ -199,7 +200,7 @@ def prepare(snapshot, mapping):
               "quarantined": quarantine_count, "duplicates": duplicates}
     assert counts["input"] == sum(counts[k] for k in ("prepared", "excluded", "quarantined", "duplicates"))
     return {
-        "manifest": {"version": VERSION, "sourceProject": PROJECT, "snapshotAt": captured,
+        "manifest": {"version": VERSION, "sourceProject": expected_project, "snapshotAt": captured,
                      "completeSnapshot": snapshot["completeSnapshot"], "permissionReference": permission,
                      "snapshotSHA256": digest(snapshot), "mappingSHA256": digest(mapping),
                      "preparationOnly": True, "publishAuthorized": False, "counts": counts},

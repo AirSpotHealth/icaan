@@ -14,6 +14,11 @@
         },
         "revision": {
           "type": "integer"
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Samples less than 60 seconds from a stored device event."
         }
       },
       "required": [

@@ -93,13 +93,18 @@ export function pinImageExpression(
 ): string | ExpressionSpecification {
   if (metric === "co2") {
     return [
-      "step",
-      ["coalesce", ["get", "co2"], 0],
-      "pin-good",
-      801,
-      "pin-moderate",
-      1001,
-      "pin-elevated",
+      "case",
+      ["has", "co2"],
+      [
+        "step",
+        ["number", ["get", "co2"]],
+        "pin-good",
+        801,
+        "pin-moderate",
+        1001,
+        "pin-elevated",
+      ],
+      "pin-neutral",
     ];
   }
   if (metric === "pm25") {
@@ -291,6 +296,7 @@ export function readingLabelLayers(
       filter: [
         "all",
         ["==", ["get", "count"], 1],
+        ["has", metric === "co2" ? "co2" : "value"],
         ["==", ["get", "label_candidate"], true],
       ],
       layout,
@@ -301,7 +307,11 @@ export function readingLabelLayers(
       type: "symbol",
       source: "live",
       minzoom: readingLabelMinZoom,
-      filter: ["==", ["get", "label_candidate"], true],
+      filter: [
+        "all",
+        ["has", metric === "co2" ? "co2" : "value"],
+        ["==", ["get", "label_candidate"], true],
+      ],
       layout,
       paint: textColor,
     },
@@ -356,6 +366,7 @@ export function setTiledReadingVisibility(
       "all",
       measurement,
       ["==", ["get", "count"], 1],
+      ["has", metric === "co2" ? "co2" : "value"],
       ["==", ["get", "label_candidate"], true],
       notOverlaid,
     ]);

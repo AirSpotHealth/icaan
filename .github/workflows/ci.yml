@@ -83,6 +83,7 @@ jobs:
       - run: docker compose exec -T db createdb -U postgres -T icaan icaan_test
       - name: Verify dense tile labels, public isolation and SQL/live grid agreement
         run: node tests/database/map-labels.mjs
+      - run: python scripts/wp2-check.py
       - run: python scripts/go-check.py --integration
       - run: python scripts/participation.py
       - run: python scripts/archive-check.py --integration

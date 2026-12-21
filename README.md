@@ -4,6 +4,8 @@ Explore indoor air quality at a venue, see how readings change over time, or add
 
 [Explore the map](https://icaan.io) · [Latest release](https://github.com/AirSpotHealth/icaan/releases/latest) · [Changelog](CHANGELOG.md) · [Run locally](#local-setup) · [Read the API](contracts/openapi.json) · [Try an example](examples/README.md) · [Contribute](CONTRIBUTING.md)
 
+[WP2 implementation and verification](docs/wp2-verification.md) covers the unreleased history changes.
+
 ## Try a sensor locally
 
 With the [prerequisites](#local-setup) installed, run these commands in a terminal on macOS or Linux with a local Docker engine.

@@ -24,6 +24,10 @@
         "note": {
           "type": "string",
           "maxLength": 1000
+        },
+        "matchChoice": {
+          "type": "string",
+          "description": "A public candidate UUID or new to create a separate venue."
         }
       },
       "required": [

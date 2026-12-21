@@ -18,6 +18,14 @@ async function fixture(page: Page) {
       humidity: undefined as number | undefined,
       pm25: undefined as number | undefined,
     },
+    credit: undefined as
+      | undefined
+      | {
+          originalSource: string;
+          method: string;
+          contributor: string;
+          venueSources: string[];
+        },
     status: 200,
     returnedRevision: undefined as number | undefined,
     returnedCO2: undefined as number | undefined,
@@ -60,6 +68,7 @@ async function fixture(page: Page) {
           ? {
               ...state.point,
               ...state.metrics,
+              credit: state.credit,
               revision: state.returnedRevision ?? state.point.revision,
               co2: state.returnedCO2 ?? state.point.co2,
             }
@@ -377,4 +386,80 @@ test("long place names and addresses keep reading and contribution controls reac
   await action.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".mapboxgl-map")).toHaveCount(1);
+});
+
+test("WP2 public place without readings invites a contribution", async ({
+  page,
+}) => {
+  const { state, open } = await fixture(page);
+  await page.route("**/api/v1/venues/*", (route) =>
+    route.fulfill({
+      json: {
+        ...state.point,
+        co2: undefined,
+        observedAt: undefined,
+        revision: 0,
+      },
+    }),
+  );
+  const detail = await open();
+  await expect(detail.getByText("No readings yet")).toBeVisible();
+  await detail.getByRole("button", { name: "Add a reading here" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(state.historyRequests).toBe(0);
+});
+
+test("WP2 custom UTC range follows history pages and weights daily averages", async ({
+  page,
+}) => {
+  const { open } = await fixture(page);
+  const detail = await open();
+  await detail.getByText("View recent history").click();
+  await detail.getByText("Custom dates").click();
+  await detail.getByLabel("From (UTC)").fill("2026-10-01");
+  await detail.getByLabel("Through (UTC)").fill("2026-11-04");
+  await page.route("**/api/v1/venues/*/history?*", (route) => {
+    const first = new URL(route.request().url()).searchParams
+      .get("from")
+      ?.startsWith("2026-10-01");
+    return route.fulfill({
+      headers: first
+        ? {
+            "X-Next-Cursor": "2026-11-01T00:00:00Z",
+            "Access-Control-Expose-Headers": "X-Next-Cursor",
+          }
+        : {},
+      json: first
+        ? [
+            { time: "2026-10-01T00:00:00Z", co2: 600, count: 2 },
+            { time: "2026-10-01T01:00:00Z", co2: 900, count: 1 },
+          ]
+        : [{ time: "2026-11-02T00:00:00Z", co2: 1100, count: 1 }],
+    });
+  });
+  await detail.getByRole("button", { name: "Apply dates" }).click();
+  await expect(detail.locator(".history-summary")).toContainText("800 ppm");
+  await expect(detail.locator(".history-summary")).toContainText(
+    "4 samples across 2 days",
+  );
+  await expect(detail.locator("polyline")).toHaveCount(0);
+});
+
+test("source attribution distinguishes the contributor and other venue history", async ({
+  page,
+}) => {
+  const { state, open } = await fixture(page);
+  state.credit = {
+    originalSource: "Raven Clean Air Map",
+    method: "CSV import",
+    contributor: "AirSpot",
+    venueSources: ["Raven Clean Air Map", "IndoorCO2Map"],
+  };
+  const detail = await open("co2");
+  const credit = detail.getByRole("group", { name: "Reading attribution" });
+  await expect(credit).toContainText("Raven Clean Air Map");
+  await expect(credit).toContainText("Contributed by AirSpot");
+  await expect(credit).toContainText(
+    "Other sources at this venue · IndoorCO2Map",
+  );
 });

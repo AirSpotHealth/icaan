@@ -11,13 +11,14 @@ import (
 )
 
 type ReviewItem struct {
-	IsAnonymous       bool    `json:"isAnonymous"`
-	DeviceVerified    bool    `json:"deviceVerified"`
-	SubmitterUsername *string `json:"submitterUsername,omitempty"`
-	HandoffOrgName    *string `json:"handoffOrgName,omitempty"`
-	HandoffDeviceID   *string `json:"handoffDeviceId,omitempty"`
-	PhotoID           *string `json:"photoId,omitempty"`
-	PriorReviewNote   string  `json:"priorReviewNote,omitempty"`
+	Candidates        json.RawMessage `json:"candidates,omitempty"`
+	IsAnonymous       bool            `json:"isAnonymous"`
+	DeviceVerified    bool            `json:"deviceVerified"`
+	SubmitterUsername *string         `json:"submitterUsername,omitempty"`
+	HandoffOrgName    *string         `json:"handoffOrgName,omitempty"`
+	HandoffDeviceID   *string         `json:"handoffDeviceId,omitempty"`
+	PhotoID           *string         `json:"photoId,omitempty"`
+	PriorReviewNote   string          `json:"priorReviewNote,omitempty"`
 	Submission
 	Subject string `json:"subject"`
 }

@@ -72,7 +72,7 @@ func run(ctx context.Context) error {
 	if port == "" {
 		port = "8080"
 	}
-	server := http.Server{Addr: ":" + port, Handler: api.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
+	server := http.Server{Addr: net.JoinHostPort(os.Getenv("BIND_HOST"), port), Handler: api.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 	listener, e := net.Listen("tcp", server.Addr)
 	if e != nil {
 		return e

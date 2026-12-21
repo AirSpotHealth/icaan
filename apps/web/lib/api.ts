@@ -33,7 +33,11 @@ export function validLive(value: unknown): value is LiveMessage {
         Number.isFinite(p.latitude) &&
         Math.abs(p.latitude) <= 90 &&
         (Number.isFinite(p.co2) ||
-          (p.co2 === undefined && Number.isFinite(p.value))) &&
+          (p.co2 === undefined &&
+            (Number.isFinite(p.value) ||
+              (p.revision === 0 &&
+                p.observedAt === undefined &&
+                p.value === undefined)))) &&
         (p.value === undefined || Number.isFinite(p.value)) &&
         Number.isSafeInteger(p.revision),
     )

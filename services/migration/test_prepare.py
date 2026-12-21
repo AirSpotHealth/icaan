@@ -44,12 +44,32 @@ def fixture():
 
 
 class PreparationTests(unittest.TestCase):
+    def test_preview_rejects_both_dst_discontinuities(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/import-indoorco2map.py"
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "preview.json"
+            for stamp in ("2026-04-05T02:30:00", "2026-10-04T02:30:00"):
+                source.write_text(json.dumps([dict(countryID="AU", co2readings=[700], startOfMeasurement=stamp)]))
+                result = subprocess.run([sys.executable, str(script), str(source), "--country", "AU",
+                                         "--timezone", "Australia/Sydney"], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("requires review", result.stderr)
+                self.assertNotIn("COMMIT", result.stdout)
+
+    def test_optional_co2_preserves_original_identity(self):
+        snapshot, mapping = fixture()
+        snapshot["records"][0]["measurement_values"].pop(0)
+        row = prepare(snapshot, mapping)["records"][0]
+        self.assertEqual(row["eventId"], SOURCE)
+        self.assertNotIn("co2", row["measurements"])
+
     def test_exact_values_and_source_times_without_private_fields(self):
         snapshot, mapping = fixture()
         result = prepare(snapshot, mapping)
         record = result["records"][0]
         self.assertEqual(record["measurements"], {"co2":0,"temperature":-3.5,"humidity":0,"pm25":0})
         self.assertEqual(record["observedAt"], "2026-11-04T00:00:00Z")
+        self.assertEqual(record["originalObservedAt"], "2026-11-04T11:00:00+11:00")
         self.assertEqual(record["sourceReceivedAt"], "2026-11-04T00:01:00Z")
         self.assertFalse(result["manifest"]["publishAuthorized"])
         self.assertFalse(result["manifest"]["completeSnapshot"])
@@ -102,7 +122,7 @@ class PreparationTests(unittest.TestCase):
             (lambda row: row["measurement_values"][0].update(measurement_id=SECOND), "measurement_parent_mismatch"),
             (lambda row: row["measurement_values"][0].update(type="pm10"), "unsupported_measurement"),
             (lambda row: row["measurement_values"][0].update(type=[]), "unsupported_measurement"),
-            (lambda row: row["measurement_values"].pop(0), "co2_required_by_target"),
+            (lambda row: row["measurement_values"].clear(), "empty_measurements"),
         ]
         for change, expected in cases:
             with self.subTest(reason=expected):

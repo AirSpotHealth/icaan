@@ -10,6 +10,7 @@ import {
 import {
   historyMetrics,
   historySeries,
+  dailySeries,
   formatMeasurement,
   type HistoryMetric,
 } from "@/lib/history-metrics";
@@ -37,39 +38,57 @@ export function History({
   );
   const [attempt, setAttempt] = useState(0);
   const [resultKey, setResultKey] = useState("");
-  const range = historyWindow(observedAt, days);
+  const [custom, setCustom] = useState<{ start: number; end: number } | null>(
+    null,
+  );
+  const range = custom ?? historyWindow(observedAt, days);
+  const daily = range.end - range.start > 31 * 86400000;
+  const { start, end } = range;
   const queryKey = `${id}:${range.start}:${range.end}:${days}:${attempt}`;
   const requestKey = `${queryKey}:${observedAt}:${revision}`;
   useEffect(() => {
     const controller = new AbortController();
-    const range = historyWindow(observedAt, days);
-    api
-      .GET("/api/v1/venues/{id}/history", {
-        params: {
-          path: { id },
-          query: {
-            from: new Date(range.start).toISOString(),
-            to: new Date(range.end).toISOString(),
+    async function load() {
+      let cursor = start;
+      const rows: HourlyReading[] = [];
+      while (cursor < end) {
+        const { data, error, response } = await api.GET(
+          "/api/v1/venues/{id}/history",
+          {
+            params: {
+              path: { id },
+              query: {
+                from: new Date(cursor).toISOString(),
+                to: new Date(end).toISOString(),
+              },
+            },
+            signal: controller.signal,
           },
-        },
-        signal: controller.signal,
-      })
-      .then(({ data, error }) => {
+        );
         if (controller.signal.aborted) return;
         if (error || !data) throw Error("History unavailable");
-        setData(data);
+        rows.push(...data);
+        const next = response.headers.get("X-Next-Cursor");
+        if (!next) break;
+        const time = Date.parse(next);
+        if (!(time > cursor && time < end))
+          throw Error("Invalid history cursor");
+        cursor = time;
+      }
+      setData(rows);
+      setResultKey(queryKey);
+      setStatus("ready");
+    }
+    load().catch(() => {
+      if (!controller.signal.aborted) {
         setResultKey(queryKey);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setResultKey(queryKey);
-          setStatus("error");
-        }
-      });
+        setStatus("error");
+      }
+    });
     return () => controller.abort();
-  }, [id, observedAt, days, attempt, requestKey, queryKey]);
-  const series = historySeries(data, metric);
+  }, [id, start, end, requestKey, queryKey]);
+  const hourly = historySeries(data, metric);
+  const series = daily ? dailySeries(hourly) : hourly;
   const summary = historySummary(series);
   return (
     <section className="history" aria-label="Reading history">
@@ -89,14 +108,69 @@ export function History({
           ).map(([value, label]) => (
             <button
               key={value}
-              aria-pressed={days === value}
-              onClick={() => setDays(value)}
+              aria-pressed={!custom && days === value}
+              onClick={() => {
+                setCustom(null);
+                setDays(value);
+              }}
             >
               {label}
             </button>
           ))}
         </div>
       </div>
+      <details className="history-custom">
+        <summary>Custom dates {custom ? "· active" : ""}</summary>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const from = form.elements.namedItem("from") as HTMLInputElement;
+            const to = form.elements.namedItem("to") as HTMLInputElement;
+            to.setCustomValidity(
+              to.valueAsNumber < from.valueAsNumber
+                ? "Choose an end date on or after the start date."
+                : "",
+            );
+            if (form.reportValidity())
+              setCustom({
+                start: from.valueAsNumber,
+                end: to.valueAsNumber + 86400000,
+              });
+          }}
+          onInput={(e) => {
+            (
+              e.currentTarget.elements.namedItem("to") as HTMLInputElement
+            ).setCustomValidity("");
+          }}
+        >
+          <label>
+            From (UTC)
+            <input
+              type="date"
+              name="from"
+              required
+              min="0001-01-01"
+              max="9999-12-30"
+              defaultValue={new Date(start).toISOString().slice(0, 10)}
+            />
+          </label>
+          <label>
+            Through (UTC)
+            <input
+              type="date"
+              name="to"
+              required
+              min="0001-01-01"
+              max="9999-12-30"
+              defaultValue={new Date(end - 1).toISOString().slice(0, 10)}
+            />
+          </label>
+          <button className="button" type="submit">
+            Apply dates
+          </button>
+        </form>
+      </details>
       <div className="history-measurement">
         <label htmlFor={metricId}>Measurement</label>
         <select
@@ -112,7 +186,8 @@ export function History({
         </select>
       </div>
       <p className="history-caption">
-        Hourly averages · {unit} · ending at the latest reading
+        {daily ? "Daily" : "Hourly"} averages · {unit} ·{" "}
+        {custom ? "custom dates in UTC" : "ending at the latest reading"}
       </p>
       {status === "loading" || resultKey !== queryKey ? (
         <p role="status">Loading history…</p>
@@ -145,11 +220,18 @@ export function History({
               {summary.count.toLocaleString()}{" "}
               {summary.count === 1 ? "sample" : "samples"} across{" "}
               {series.length.toLocaleString()}{" "}
-              {series.length === 1 ? "hour" : "hours"}
+              {daily
+                ? series.length === 1
+                  ? "day"
+                  : "days"
+                : series.length === 1
+                  ? "hour"
+                  : "hours"}
             </span>
           </div>
           <HistoryChart
             key={`chart:${queryKey}:${metric}`}
+            daily={daily}
             data={series}
             range={range}
             metric={metric}
@@ -159,13 +241,17 @@ export function History({
               timeZone: "UTC",
             })}{" "}
             –{" "}
-            {new Date(range.end).toLocaleDateString("en-GB", {
-              timeZone: "UTC",
-            })}{" "}
-            · UTC. Gaps mean no readings for those hours.
+            {new Date(range.end - (custom ? 1 : 0)).toLocaleDateString(
+              "en-GB",
+              {
+                timeZone: "UTC",
+              },
+            )}{" "}
+            · UTC. Gaps mean no readings for those {daily ? "days" : "hours"}.
           </p>
           <HistoryTable
             key={`table:${queryKey}:${metric}`}
+            daily={daily}
             data={series}
             metric={metric}
           />

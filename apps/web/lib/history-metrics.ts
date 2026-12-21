@@ -45,3 +45,19 @@ export function historyScale(rows: ChartReading[], metric: HistoryMetric) {
   const max = Math.ceil(high / step) * step;
   return [min, (min + max) / 2, max];
 }
+
+export function dailySeries(rows: ChartReading[]): ChartReading[] {
+  const days = new Map<string, { total: number; count: number }>();
+  for (const row of rows) {
+    const time = new Date(row.time).toISOString().slice(0, 10) + "T00:00:00Z";
+    const day = days.get(time) ?? { total: 0, count: 0 };
+    day.total += row.value * row.count;
+    day.count += row.count;
+    days.set(time, day);
+  }
+  return Array.from(days, ([time, day]) => ({
+    time,
+    count: day.count,
+    value: day.total / day.count,
+  }));
+}

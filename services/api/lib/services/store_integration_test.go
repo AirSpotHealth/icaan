@@ -57,14 +57,33 @@ func TestIngestionIsolationAndHistory(t *testing.T) {
 	if e != nil || duplicate.Duplicates != 1 {
 		t.Fatalf("duplicate: %+v %v", duplicate, e)
 	}
+	near := batch.Events[0]
+	near.ID = testID()
+	near.ObservedAt = now.Add(-59 * time.Second)
+	if got, err := store.Ingest(ctx, p, Batch{DeviceID: device, Events: []Event{near}}); err != nil || got.Skipped != 1 || got.Accepted != 0 {
+		t.Fatalf("frequency: %+v %v", got, err)
+	}
+	late := batch.Events[0]
+	late.ID = testID()
+	late.ObservedAt = now.Add(-120 * time.Second)
+	middle := late
+	middle.ID = testID()
+	middle.ObservedAt = now.Add(-61 * time.Second)
+	mixed := Batch{DeviceID: device, Events: []Event{middle, late, batch.Events[0]}}
+	if got, err := store.Ingest(ctx, p, mixed); err != nil || got.Accepted != 1 || got.Skipped != 1 || got.Duplicates != 1 {
+		t.Fatalf("mixed: %+v %v", got, err)
+	}
+	if got, err := store.Ingest(ctx, p, mixed); err != nil || got.Accepted != 0 || got.Skipped != 1 || got.Duplicates != 2 {
+		t.Fatalf("retry: %+v %v", got, err)
+	}
 	batch.Events[0].CO2 = 800
 	if _, e = store.Ingest(ctx, p, batch); e != ErrConflict {
 		t.Fatalf("expected conflict: %v", e)
 	}
 	batch.Events[0].ID = testID()
 	batch.Events[0].ObservedAt = now.Add(-time.Minute)
-	if _, e = store.Ingest(ctx, p, batch); e != nil {
-		t.Fatal(e)
+	if got, err := store.Ingest(ctx, p, batch); err != nil || got.Accepted != 1 {
+		t.Fatalf("60 seconds: %+v %v", got, err)
 	}
 	latest, e := store.Detail(ctx, venue)
 	if e != nil || (latest.CO2 == nil || *latest.CO2 != 700) {
@@ -124,9 +143,9 @@ func TestIngestionIsolationAndHistory(t *testing.T) {
 	exec("UPDATE app.assignments SET valid_during=tstzrange(lower(valid_during),$2) WHERE device_id=$1", device, now.Add(time.Second))
 	exec("INSERT INTO app.assignments VALUES($1,$2,tstzrange($3,NULL))", device, moved, now.Add(time.Second))
 	batch.Events[0].ID = testID()
-	batch.Events[0].ObservedAt = now.Add(2 * time.Second)
-	if _, e = store.Ingest(ctx, p, batch); e != nil {
-		t.Fatal(e)
+	batch.Events[0].ObservedAt = now.Add(time.Minute)
+	if got, err := store.Ingest(ctx, p, batch); err != nil || got.Accepted != 1 {
+		t.Fatalf("moved assignment: %+v %v", got, err)
 	}
 	old, _ := store.Detail(ctx, venue)
 	if old.CO2 == nil || *old.CO2 != 700 {

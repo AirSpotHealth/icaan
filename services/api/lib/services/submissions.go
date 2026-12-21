@@ -41,7 +41,7 @@ type Submission struct {
 func (s Submission) Valid(now time.Time) bool {
 	hasMetric := s.CO2 != nil || s.Temperature != nil || s.Humidity != nil || s.PM25 != nil
 	validType := s.PlaceType == nil || ValidPlaceType(*s.PlaceType)
-	return hasMetric && validType && s.RevisedByID == nil && (s.RevisesID == nil || (UUID(*s.RevisesID) && *s.RevisesID != s.ID)) && s.PublishedVenueID == nil && (s.VenueID == nil || UUID(*s.VenueID)) && validOptionalMetric(s.CO2, 0, 100000) && validOptionalMetric(s.Temperature, -80, 100) && validOptionalMetric(s.Humidity, 0, 100) && validOptionalMetric(s.PM25, 0, 10000) && UUID(s.ID) && len(strings.TrimSpace(s.Name)) > 0 && len(s.Name) <= 160 && len(s.Address) <= 300 && len(s.Instrument) <= 160 && len(s.Notes) <= 1000 && math.Abs(s.Latitude) <= 90 && math.Abs(s.Longitude) <= 180 && !s.ObservedAt.Before(now.Add(-89*24*time.Hour)) && !s.ObservedAt.After(now.Add(5*time.Minute)) && s.Status == "" && s.ReviewNote == "" && s.CreatedAt.IsZero()
+	return hasMetric && validType && s.RevisedByID == nil && (s.RevisesID == nil || (UUID(*s.RevisesID) && *s.RevisesID != s.ID)) && s.PublishedVenueID == nil && (s.VenueID == nil || UUID(*s.VenueID)) && validOptionalMetric(s.CO2, 0, 100000) && validOptionalMetric(s.Temperature, -80, 100) && validOptionalMetric(s.Humidity, 0, 100) && validOptionalMetric(s.PM25, 0, 10000) && UUID(s.ID) && len(strings.TrimSpace(s.Name)) > 0 && len(s.Name) <= 160 && len(s.Address) <= 300 && len(s.Instrument) <= 160 && len(s.Notes) <= 1000 && math.Abs(s.Latitude) <= 90 && math.Abs(s.Longitude) <= 180 && !s.ObservedAt.Before(now.Add(-364*24*time.Hour)) && !s.ObservedAt.After(now.Add(5*time.Minute)) && s.Status == "" && s.ReviewNote == "" && s.CreatedAt.IsZero()
 }
 
 func validOptionalMetric(v *float64, min, max float64) bool {
@@ -75,6 +75,9 @@ func (s *Store) SaveSubmission(ctx context.Context, subject string, input *Submi
 	if input != nil {
 		if !input.Valid(time.Now()) {
 			return out, errors.New("invalid submission")
+		}
+		if err := checkWindow(ctx, tx, input.ObservedAt); err != nil {
+			return out, err
 		}
 		if input.VenueID != nil {
 			var available bool
@@ -159,9 +162,11 @@ func (s *Store) SaveSubmission(ctx context.Context, subject string, input *Submi
 		if err != nil {
 			return nil, err
 		}
-		out[0].PublishedVenueID = &venue
-		out[0].Status = "published"
-		out[0].ReviewNote = "Auto-approved"
+		if venue != "" {
+			out[0].PublishedVenueID = &venue
+			out[0].Status = "published"
+			out[0].ReviewNote = "Auto-approved"
+		}
 	}
 	return out, tx.Commit(ctx)
 }

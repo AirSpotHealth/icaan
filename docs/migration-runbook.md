@@ -46,7 +46,7 @@ Prove with at least two test tenants that old/new account paths cannot access an
 
 Coordinates must be checked for latitude/longitude reversal and supported bounds. UTC conversion must record source timezone/offset and daylight-saving ambiguities. Keep original source timestamps/identifiers in the restricted reconciliation artifacts. Source data with uncertain units, identity or attribution is quarantined with a reason rather than silently repaired or dropped.
 
-Matching uses stable source identifiers first. Proximity/name/address suggestions require conservative review when ambiguous. Automatic venue matching and versioned source mapping are unfinished; the migration must not claim these already exist.
+Matching uses stable source identifiers first. Proximity/name/address suggestions require conservative review when ambiguous. Use the [WP2 rehearsal](wp2-verification.md) to check proposed links and inspect unresolved cases.
 
 ### AirSpot source-code inventory — 4 November 2026
 
@@ -68,7 +68,7 @@ The RPC also returns contributor/device/organisation IDs, notes and image refere
 1. Capture a consistent approved source snapshot and its manifest. Keep production writes on the original system.
 2. Provision an isolated target with the selected extension versions and restricted roles. Record physical region, backup settings and storage capacity. Use non-production keys and deny public access to private rehearsal data.
 3. Apply the ordered migrations transactionally. Import organisations, identity mappings, venues, devices and assignments before measurements; import submissions/reviews with mapped identity references. Use bounded jobs with checkpoints and per-record rejection reasons. A rerun must retain the same identities and avoid duplicates.
-4. Import historical data through an explicitly controlled backfill workflow. The ordinary API's 89-day limit does not authorise truncating older history. Older raw history must be preserved in the approved archive/import path with long-term summaries and provenance.
+4. Import historical data through an explicitly controlled backfill workflow. The ordinary API's 364-day limit does not authorise truncating older history. Older raw history must be preserved in the approved archive/import path with long-term summaries and provenance.
 5. Recompute eligible latest observations and complete UTC summaries from approved data. Build outbox/revision state for the target; do not fabricate a successful delivery history. Force clients to obtain a fresh target snapshot during cutover.
 6. Reconcile all inventory counts, identities and measurement fingerprints; investigate every rejected or excluded source record. Record reasoned exclusions as part of the expected result, not hidden count differences.
 7. Run tenant/publication isolation, retry, late/moved-device, archive-failure, revoked-credential and review tests on the migrated shape of data. Exercise charts and tiles while uploads continue at the agreed scale.

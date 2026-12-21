@@ -34,7 +34,7 @@ Run `services/archive/archive.py` as a scheduled, independently credentialled jo
 
 The local test proves checksum rejection, database retention, successful Parquet round-trip, summary preservation and staging restore using an in-memory object-transport double. Actual R2 access, remote throughput, whole-instance recovery and tenant-authorised asynchronous export delivery are still pending. Never treat that local test as verified cloud disaster recovery.
 
-Do not run administrative historical imports concurrently with archival deletion. Ordinary ingestion rejects readings older than 89 days, preventing that path from writing sealed 90-day chunks. Archive manifests and long-lived summaries need backups too. Device/event deduplication records currently remain online; their growth must be included in sizing before release.
+Do not run administrative historical imports concurrently with archival deletion. Ordinary ingestion rejects readings older than 364 days by default. The online window is 365 days. See [retention and expiry controls](wp2-verification.md#retention-and-expiry). Archive manifests and long-lived summaries need backups too. Device/event deduplication records currently remain online; their growth must be included in sizing before release.
 
 ## Identity and moderation
 

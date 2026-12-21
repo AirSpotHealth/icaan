@@ -71,15 +71,17 @@ export function VenueOverview({
       </header>
       <div className={styles.measurements}>
         {children}
-        <div className={styles.history}>
-          <History
-            key={metric}
-            initialMetric={metric}
-            id={place.id}
-            observedAt={place.observedAt}
-            revision={historyRevision}
-          />
-        </div>
+        {place.observedAt && (
+          <div className={styles.history}>
+            <History
+              key={metric}
+              initialMetric={metric}
+              id={place.id}
+              observedAt={place.observedAt}
+              revision={historyRevision}
+            />
+          </div>
+        )}
       </div>
     </>
   );

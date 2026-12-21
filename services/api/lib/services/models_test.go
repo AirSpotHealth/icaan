@@ -20,6 +20,15 @@ func TestValidation(t *testing.T) {
 	if e := base.Validate(now); e != nil {
 		t.Fatal(e)
 	}
+	base.Events[0].ObservedAt = now.Add(-364 * 24 * time.Hour)
+	if err := base.Validate(now); err != nil {
+		t.Fatal(err)
+	}
+	base.Events[0].ObservedAt = base.Events[0].ObservedAt.Add(-time.Second)
+	if base.Validate(now) == nil {
+		t.Fatal("outside backfill window")
+	}
+	base.Events[0].ObservedAt = now
 	base.Events[0].CO2 = math.NaN()
 	if base.Validate(now) == nil {
 		t.Fatal("NaN accepted")

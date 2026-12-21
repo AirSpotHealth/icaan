@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from contracts/openapi.json; edit the source and run pnpm generate.",
+  "$ref": "#/$defs/Contribution",
+  "$defs": {
+    "Contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceCode",
+        "observedAt",
+        "receivedAt",
+        "name",
+        "latitude",
+        "longitude"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sourceCode": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -85.051128,
+          "maximum": 85.051128
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "placeType": {
+          "type": "string",
+          "enum": [
+            "healthcare",
+            "education",
+            "library",
+            "office",
+            "food_drink",
+            "retail",
+            "transport",
+            "fitness",
+            "entertainment",
+            "beauticians",
+            "other"
+          ]
+        },
+        "deviceRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "needsReview": {
+          "type": "boolean"
+        },
+        "co2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 100
+        },
+        "humidity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pm25": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "co2"
+          ]
+        },
+        {
+          "required": [
+            "temperature"
+          ]
+        },
+        {
+          "required": [
+            "humidity"
+          ]
+        },
+        {
+          "required": [
+            "pm25"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "info": {
     "title": "ICAAN API",
     "version": "0.2.0",
-    "description": "Units: CO2 ppm, temperature Celsius, humidity percent, PM2.5 \u00b5g/m\u00b3. History ranges are half-open and at most 31 days. Ingestion accepts at most 89 days of backfill; archived imports require a separate controlled workflow."
+    "description": "Units: CO2 ppm, temperature Celsius, humidity percent, PM2.5 \u00b5g/m\u00b3. History ranges are half-open with pages of up to 31 days. Ingestion accepts at most 364 days of backfill; archived imports require a separate controlled workflow."
   },
   "paths": {
     "/healthz": {
@@ -363,6 +363,15 @@
                   "items": {
                     "$ref": "#/components/schemas/HistoryPoint"
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Next-Cursor": {
+                "description": "If present, repeat with this UTC instant as from and the original to.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
                 }
               }
             }
@@ -2639,6 +2648,84 @@
           }
         }
       }
+    },
+    "/api/v1/contributions": {
+      "post": {
+        "operationId": "contributeReadings",
+        "summary": "Submit readings across venues using registered sources",
+        "parameters": [],
+        "security": [
+          {
+            "organizationKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "$ref": "#/components/schemas/Contribution"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outcome by original record UUID. A conflict requires review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": [
+                      "published",
+                      "duplicate",
+                      "review",
+                      "skipped",
+                      "conflict"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2684,7 +2771,6 @@
           "address",
           "longitude",
           "latitude",
-          "observedAt",
           "revision"
         ],
         "additionalProperties": false
@@ -2752,7 +2838,7 @@
           "qualityFlags"
         ],
         "additionalProperties": false,
-        "description": "Required event fields must be supplied, including explicit co2 and qualityFlags. Observation time is validated against server time: at most 89 days old and five minutes ahead. Events older than 24 hours require batch backfill=true. Timestamp window, distinct event IDs, ownership and byte-length checks are service validations beyond JSON Schema."
+        "description": "Required event fields must be supplied, including explicit co2 and qualityFlags. Observation time is validated against server time: at most 364 days old and five minutes ahead. Events older than 24 hours require batch backfill=true. Timestamp window, distinct event IDs, ownership and byte-length checks are service validations beyond JSON Schema."
       },
       "Batch": {
         "type": "object",
@@ -2791,6 +2877,11 @@
           },
           "revision": {
             "type": "integer"
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Samples less than 60 seconds from a stored device event."
           }
         },
         "required": [
@@ -3417,6 +3508,36 @@
           "photoId": {
             "type": "string",
             "format": "uuid"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "metres": {
+                  "type": "number"
+                },
+                "confident": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "address",
+                "metres",
+                "confident"
+              ]
+            }
           }
         },
         "required": [
@@ -3455,6 +3576,10 @@
           "note": {
             "type": "string",
             "maxLength": 1000
+          },
+          "matchChoice": {
+            "type": "string",
+            "description": "A public candidate UUID or new to create a separate venue."
           }
         },
         "required": [
@@ -3555,6 +3680,33 @@
               "beauticians",
               "other"
             ]
+          },
+          "credit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "venueSources"
+            ],
+            "properties": {
+              "originalSource": {
+                "type": "string"
+              },
+              "contributor": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "venueSources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "required": [
@@ -3563,7 +3715,6 @@
           "address",
           "longitude",
           "latitude",
-          "observedAt",
           "revision"
         ],
         "additionalProperties": false,
@@ -4433,6 +4584,116 @@
           "venueId"
         ],
         "additionalProperties": false
+      },
+      "Contribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceCode",
+          "observedAt",
+          "receivedAt",
+          "name",
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceCode": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,64}$"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -85.051128,
+            "maximum": 85.051128
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "placeType": {
+            "type": "string",
+            "enum": [
+              "healthcare",
+              "education",
+              "library",
+              "office",
+              "food_drink",
+              "retail",
+              "transport",
+              "fitness",
+              "entertainment",
+              "beauticians",
+              "other"
+            ]
+          },
+          "deviceRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "co2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 100
+          },
+          "humidity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pm25": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "co2"
+            ]
+          },
+          {
+            "required": [
+              "temperature"
+            ]
+          },
+          {
+            "required": [
+              "humidity"
+            ]
+          },
+          {
+            "required": [
+              "pm25"
+            ]
+          }
+        ]
       }
     },
     "securitySchemes": {
@@ -4445,6 +4706,12 @@
       "airspotBearer": {
         "type": "http",
         "scheme": "bearer"
+      },
+      "organizationKey": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Organization followed by a space and the private organization API key."
       }
     }
   }

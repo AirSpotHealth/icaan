@@ -1192,6 +1192,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit readings across venues using registered sources */
+        post: operations["contributeReadings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1206,12 +1223,12 @@ export interface components {
             /** @description Parts per million. Omitted when the observation or bucket has no CO2 sample. */
             co2?: number;
             /** Format: date-time */
-            observedAt: string;
+            observedAt?: string;
             revision: number;
             /** @description Selected non-CO2 map measurement, in °C, % or µg/m³ according to the metric query. Omitted for default CO2 and ordinary venue/search responses; never falls back to an older observation. */
             value?: number;
         };
-        /** @description Required event fields must be supplied, including explicit co2 and qualityFlags. Observation time is validated against server time: at most 89 days old and five minutes ahead. Events older than 24 hours require batch backfill=true. Timestamp window, distinct event IDs, ownership and byte-length checks are service validations beyond JSON Schema. */
+        /** @description Required event fields must be supplied, including explicit co2 and qualityFlags. Observation time is validated against server time: at most 364 days old and five minutes ahead. Events older than 24 hours require batch backfill=true. Timestamp window, distinct event IDs, ownership and byte-length checks are service validations beyond JSON Schema. */
         Event: {
             /** Format: uuid */
             id: string;
@@ -1240,6 +1257,8 @@ export interface components {
             accepted: number;
             duplicates: number;
             revision: number;
+            /** @description Samples less than 60 seconds from a stored device event. */
+            skipped?: number;
         };
         Snapshot: {
             revision: number;
@@ -1410,6 +1429,13 @@ export interface components {
             handoffOrgName?: string;
             /** Format: uuid */
             photoId?: string;
+            candidates?: {
+                id: string;
+                name: string;
+                address: string;
+                metres: number;
+                confident: boolean;
+            }[];
         };
         ReviewDecision: {
             /** Format: uuid */
@@ -1419,6 +1445,8 @@ export interface components {
             /** @enum {string} */
             decision: "published" | "rejected";
             note: string;
+            /** @description A public candidate UUID or new to create a separate venue. */
+            matchChoice?: string;
         };
         ReviewResult: {
             status: string;
@@ -1440,7 +1468,7 @@ export interface components {
             /** @description Parts per million. Omitted when the observation or bucket has no CO2 sample. */
             co2?: number;
             /** Format: date-time */
-            observedAt: string;
+            observedAt?: string;
             revision: number;
             /** @description Measured in degrees Celsius at observedAt; absent when not recorded. */
             temperature?: number;
@@ -1450,6 +1478,13 @@ export interface components {
             pm25?: number;
             /** @enum {string} */
             placeType?: "healthcare" | "education" | "library" | "office" | "food_drink" | "retail" | "transport" | "fitness" | "entertainment" | "beauticians" | "other";
+            credit?: {
+                originalSource?: string;
+                contributor?: string;
+                method?: string;
+                license?: string;
+                venueSources: string[];
+            };
         };
         UserProfile: {
             /** Format: uuid */
@@ -1677,6 +1712,26 @@ export interface components {
             /** Format: uuid */
             venueId: string;
         };
+        Contribution: {
+            /** Format: uuid */
+            id: string;
+            sourceCode: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+            name: string;
+            latitude: number;
+            longitude: number;
+            /** @enum {string} */
+            placeType?: "healthcare" | "education" | "library" | "office" | "food_drink" | "retail" | "transport" | "fitness" | "entertainment" | "beauticians" | "other";
+            deviceRef?: string;
+            needsReview?: boolean;
+            co2?: number;
+            temperature?: number;
+            humidity?: number;
+            pm25?: number;
+        } | unknown | unknown | unknown | unknown;
     };
     responses: never;
     parameters: never;
@@ -1874,6 +1929,8 @@ export interface operations {
             /** @description Success */
             200: {
                 headers: {
+                    /** @description If present, repeat with this UTC instant as from and the original to. */
+                    "X-Next-Cursor"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2561,6 +2618,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request limit reached */
+            429: {
+                headers: {
+                    /** @description Seconds until retry */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Structured error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    contributeReadings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Contribution"][];
+            };
+        };
+        responses: {
+            /** @description Outcome by original record UUID. A conflict requires review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: "published" | "duplicate" | "review" | "skipped" | "conflict";
+                    };
                 };
             };
             /** @description Request limit reached */

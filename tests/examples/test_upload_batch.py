@@ -40,6 +40,12 @@ def http_error(status, retry_after=None):
 
 
 class UploadTests(unittest.TestCase):
+    def test_skipped_is_distinct_from_accepted_or_duplicate(self):
+        raw = b'{"accepted":1,"skipped":2,"duplicates":1,"revision":12}'
+        self.assertEqual(client.acknowledgement(raw,4)["skipped"],2)
+        with self.assertRaises(client.UploadError):
+            client.acknowledgement(raw,3)
+
     body = b'{ "events": [{"id":"same-id"}], "deviceId":"same-device" }\n'
     ack = b'{"accepted":0,"duplicates":1,"revision":12}'
 

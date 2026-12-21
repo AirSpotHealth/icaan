@@ -643,7 +643,7 @@ func (g GuestSubmissionInput) Valid(now time.Time) bool {
 	if g.CO2 == nil && g.Temperature == nil && g.Humidity == nil && g.PM25 == nil {
 		return false
 	}
-	if g.ObservedAt.Before(now.Add(-89*24*time.Hour)) || g.ObservedAt.After(now.Add(5*time.Minute)) {
+	if g.ObservedAt.Before(now.Add(-364*24*time.Hour)) || g.ObservedAt.After(now.Add(5*time.Minute)) {
 		return false
 	}
 	return true
@@ -671,6 +671,9 @@ func (s *Store) SubmitGuest(ctx context.Context, ipHash, photoHash string, input
 		return out, err
 	}
 	defer tx.Rollback(ctx)
+	if err := checkWindow(ctx, tx, input.ObservedAt); err != nil {
+		return out, err
+	}
 	// Serialize the existence check and insert on the same lock as migration 027.
 	if _, err = tx.Exec(ctx, "SELECT set_config('app.subject',$1,true),set_config('app.photo_key_hash',$2,true),pg_advisory_xact_lock(hashtextextended($3::uuid::text,0))", AnonymousSubject, photoHash, input.ID); err != nil {
 		return out, err
@@ -705,8 +708,10 @@ func (s *Store) SubmitGuest(ctx context.Context, ipHash, photoHash string, input
 		if err != nil {
 			return out, err
 		}
-		out.Status = "published"
-		out.PublishedVenueID = &venue
+		if venue != "" {
+			out.Status = "published"
+			out.PublishedVenueID = &venue
+		}
 	}
 	return out, tx.Commit(ctx)
 }

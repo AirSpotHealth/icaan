@@ -49,7 +49,7 @@ func (s *Server) review(w http.ResponseWriter, r *http.Request) {
 		input = &services.ReviewDecision{}
 		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
 		d.DisallowUnknownFields()
-		if d.Decode(input) != nil || d.Decode(&struct{}{}) != io.EOF || !services.UUID(input.Subject) || !services.UUID(input.ID) || (input.Decision != "published" && input.Decision != "rejected") || len(input.Note) > 1000 || (input.Decision == "rejected" && strings.TrimSpace(input.Note) == "") {
+		if d.Decode(input) != nil || d.Decode(&struct{}{}) != io.EOF || (input.MatchChoice != "" && input.MatchChoice != "new" && !services.UUID(input.MatchChoice)) || !services.UUID(input.Subject) || !services.UUID(input.ID) || (input.Decision != "published" && input.Decision != "rejected") || len(input.Note) > 1000 || (input.Decision == "rejected" && strings.TrimSpace(input.Note) == "") {
 			fail(w, 400, "invalid_decision", "Choose a decision and give a reason when declining")
 			return
 		}
@@ -60,7 +60,7 @@ func (s *Server) review(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if errors.Is(e, services.ErrConflict) {
-		fail(w, 409, "conflict", "This reading has already been reviewed")
+		fail(w, 409, "conflict", "The reading or venue choices changed. Refresh the queue.")
 		return
 	}
 	if e != nil {

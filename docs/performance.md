@@ -7,4 +7,4 @@ Start with [the benchmark instructions](../bench/README.md). The [test record](w
 
 The long-term goals are a usable mobile map within three seconds, visible updates within five seconds and ordinary detail and chart responses within 500 ms at the 95th percentile. Socket delivery measures only part of the update path. Report browser paint, dropped frames and long tasks separately. Record build, device, network, region, dataset and cache state for each comparison.
 
-Physical mobile performance, long-term storage at 90 days of minute samples and recovery to a different host still require separate measurements. Keep provider calls disabled unless the operator has agreed to a test budget.
+Physical mobile performance, long-term storage at 365 days of minute samples and recovery to a different host still require separate measurements. Keep provider calls disabled unless the operator has agreed to a test budget.

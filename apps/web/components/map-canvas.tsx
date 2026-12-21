@@ -64,7 +64,11 @@ export default function MapCanvas(props: Props) {
   useEffect(() => {
     if (!container.current) return;
     const key = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
-    if (!key) {
+    const localPreview =
+      process.env.NEXT_PUBLIC_ICAAN_LOCAL_PREVIEW === "1" &&
+      window.location.hostname === "127.0.0.1" &&
+      new URL(apiURL).hostname === "127.0.0.1";
+    if (!key && !localPreview) {
       callbacks.current.onStatus("Map configuration required");
       return;
     }
@@ -72,7 +76,19 @@ export default function MapCanvas(props: Props) {
     const map = new mapboxgl.Map({
       container: container.current,
       accessToken: key,
-      style: "mapbox://styles/mapbox/streets-v12",
+      style: localPreview
+        ? {
+            version: 8,
+            sources: {},
+            layers: [
+              {
+                id: "local-background",
+                type: "background",
+                paint: { "background-color": "#e6eef0" },
+              },
+            ],
+          }
+        : "mapbox://styles/mapbox/streets-v12",
       projection: "mercator",
       center: props.selection
         ? [props.selection.longitude, props.selection.latitude]
@@ -92,7 +108,9 @@ export default function MapCanvas(props: Props) {
       );
     let userPos: [number, number] | null = null;
     const paintUserLocation = () => {
-      const source = map.getSource("user-location") as GeoJSONSource | undefined;
+      const source = map.getSource("user-location") as
+        | GeoJSONSource
+        | undefined;
       if (!source) return;
       source.setData({
         type: "FeatureCollection",
@@ -149,7 +167,9 @@ export default function MapCanvas(props: Props) {
     const overlay = new Map<string, Point>();
     const paintOverlay = () => {
       const labelCandidates = readingLabelCandidates(
-        [...overlay.values()],
+        [...overlay.values()].filter(
+          (p) => p.co2 !== undefined || p.value !== undefined,
+        ),
         map.getZoom(),
       );
       (map.getSource("live") as GeoJSONSource | undefined)?.setData({
@@ -159,7 +179,7 @@ export default function MapCanvas(props: Props) {
           id: p.id,
           properties: {
             ...p,
-            ...(Number.isFinite(Date.parse(p.observedAt))
+            ...(p.observedAt && Number.isFinite(Date.parse(p.observedAt))
               ? { observed_epoch: Math.floor(Date.parse(p.observedAt) / 1000) }
               : {}),
             label_candidate: labelCandidates.has(p.id),
@@ -608,9 +628,14 @@ export default function MapCanvas(props: Props) {
         </p>
       )}
       {!process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN && (
-        <p className="basemap-notice" role="status">
-          Map preview requires a restricted Mapbox public token. Venue search
-          remains available.
+        <p
+          className="basemap-notice"
+          data-local={process.env.NEXT_PUBLIC_ICAAN_LOCAL_PREVIEW}
+          role="status"
+        >
+          {process.env.NEXT_PUBLIC_ICAAN_LOCAL_PREVIEW === "1"
+            ? "Local preview · Street basemap unavailable"
+            : "Map preview requires a restricted Mapbox public token. Venue search remains available."}
         </p>
       )}
     </>

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -60,6 +61,19 @@ func (s *Store) UserDevice(ctx context.Context, subject, device string) (Princip
 	p.Subject = subject
 	return p, e
 }
+
+var ErrWindow = errors.New("reading outside the configured upload window")
+
+func checkWindow(ctx context.Context, tx pgx.Tx, at time.Time) error {
+	var ok bool
+	if err := tx.QueryRow(ctx, "SELECT $1::timestamptz>=now()-app.upload_window()", at).Scan(&ok); err != nil {
+		return err
+	}
+	if !ok {
+		return ErrWindow
+	}
+	return nil
+}
 func (s *Store) Ingest(ctx context.Context, p Principal, b Batch) (Result, error) {
 	var result Result
 	tx, e := s.Pool.Begin(ctx)
@@ -82,7 +96,14 @@ func (s *Store) Ingest(ctx context.Context, p Principal, b Batch) (Result, error
 		return result, e
 	}
 	changed := map[string]bool{}
-	for _, event := range b.Events {
+	events := append([]Event(nil), b.Events...)
+	sort.SliceStable(events, func(i, j int) bool { return events[i].ObservedAt.Before(events[j].ObservedAt) })
+	if len(events) > 0 {
+		if err := checkWindow(ctx, tx, events[0].ObservedAt); err != nil {
+			return result, err
+		}
+	}
+	for _, event := range events {
 		event.ObservedAt = event.ObservedAt.UTC()
 		if event.QualityFlags == nil {
 			event.QualityFlags = []string{}
@@ -90,6 +111,18 @@ func (s *Store) Ingest(ctx context.Context, p Principal, b Batch) (Result, error
 		raw, _ := json.Marshal(event)
 		hash := sha256.Sum256(raw)
 		digest := hex.EncodeToString(hash[:])
+		// The revision lock serializes checks across concurrent batches. Test both
+		// neighbours for late events. Never reserve a key for a skipped sample.
+		var tooClose bool
+		err := tx.QueryRow(ctx, `SELECT NOT EXISTS(SELECT FROM app.event_keys WHERE device_id=$1 AND event_id=$2)
+   AND EXISTS(SELECT FROM app.event_keys WHERE device_id=$1 AND observed_at>$3::timestamptz-interval '60 seconds' AND observed_at<$3::timestamptz+interval '60 seconds')`, p.DeviceID, event.ID, event.ObservedAt).Scan(&tooClose)
+		if err != nil {
+			return result, err
+		}
+		if tooClose {
+			result.Skipped++
+			continue
+		}
 		tag, err := tx.Exec(ctx, "INSERT INTO app.event_keys(device_id,event_id,org_id,payload_hash,observed_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", p.DeviceID, event.ID, p.OrgID, digest, event.ObservedAt)
 		if err != nil {
 			return result, err
@@ -132,6 +165,11 @@ func (s *Store) Ingest(ctx context.Context, p Principal, b Batch) (Result, error
 		}
 		result.Accepted++
 	}
+	if len(events) > 0 && result.Skipped == len(events) {
+		// Deferred rollback cancels the watermark increment for an empty upload.
+		result.Revision--
+		return result, nil
+	}
 	ids := []string{}
 	for id := range changed {
 		ids = append(ids, id)
@@ -160,7 +198,7 @@ func (s *Store) Snapshot(ctx context.Context, b Bounds, filters ...MapFilter) (S
 	if e = tx.QueryRow(ctx, "SELECT value FROM app.revision").Scan(&out.Revision); e != nil {
 		return out, e
 	}
-	co2Range := "co2 BETWEEN $5 AND $6"
+	co2Range := "(co2 BETWEEN $5 AND $6 OR (observed_at IS NULL AND $5=0 AND $6=100000))"
 	source := "app.public_latest()"
 	columns := "*, NULL::float8 AS value"
 	args := []any{b.West, b.South, b.East, b.North, f.Min, f.Max, f.Since, f.Until}
@@ -203,7 +241,7 @@ func (s *Store) Snapshot(ctx context.Context, b Bounds, filters ...MapFilter) (S
 }
 func (s *Store) Detail(ctx context.Context, id string) (VenueDetail, error) {
 	var p VenueDetail
-	e := s.Pool.QueryRow(ctx, "SELECT * FROM app.public_venue($1)", id).Scan(&p.ID, &p.Name, &p.Address, &p.Longitude, &p.Latitude, &p.CO2, &p.ObservedAt, &p.Revision, &p.Temperature, &p.Humidity, &p.PM25, &p.PlaceType)
+	e := s.Pool.QueryRow(ctx, "SELECT v.*,app.public_credit(v.id) FROM app.public_venue($1) v", id).Scan(&p.ID, &p.Name, &p.Address, &p.Longitude, &p.Latitude, &p.CO2, &p.ObservedAt, &p.Revision, &p.Temperature, &p.Humidity, &p.PM25, &p.PlaceType, &p.Credit)
 	return p, e
 }
 func (s *Store) History(ctx context.Context, id string, from, to time.Time) ([]HistoryPoint, error) {
@@ -245,7 +283,7 @@ func (s *Store) Tile(ctx context.Context, z, x, y int, filters ...MapFilter) ([]
 		e := s.Pool.QueryRow(ctx, "SELECT app.filtered_tile_by_type($1,$2,$3,$4,$5,$6,$7,$8)", z, x, y, f.Min, f.Max, f.Since, f.Until, f.PlaceType).Scan(&data)
 		return data, e
 	}
-	e := s.Pool.QueryRow(ctx, "SELECT app.filtered_tile($1,$2,$3,$4,$5,$6,$7)", z, x, y, f.Min, f.Max, f.Since, f.Until).Scan(&data)
+	e := s.Pool.QueryRow(ctx, "SELECT app.filtered_tile_by_type($1,$2,$3,$4,$5,$6,$7,NULL)", z, x, y, f.Min, f.Max, f.Since, f.Until).Scan(&data)
 	return data, e
 }
 

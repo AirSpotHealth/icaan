@@ -44,7 +44,6 @@
         "address",
         "longitude",
         "latitude",
-        "observedAt",
         "revision"
       ],
       "additionalProperties": false

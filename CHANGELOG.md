@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Show original source, collection method and contributor in venue details. Accept [daily AirSpot submissions](docs/airspot-sync.md) through the organization API with source registration, replay protection and review.
+- Keep a stable venue across metadata edits and review ambiguous nearby matches. Confirmed locations can invite a first contribution.
+- Choose custom UTC history dates with weighted daily trends for long periods.
+- Upload up to 364 days of device history by default. Read the new `skipped` count for samples spaced under one minute apart. Three minutes is recommended.
+- Apply migrations 032–038 together with the updated clients and API. Review [archive controls and migration checks](docs/wp2-verification.md) before rollout.
+
 ## [0.2.0](https://github.com/AirSpotHealth/icaan/releases/tag/v0.2.0) — 2026-12-21
 
 Run `python3 scripts/demo.py` from a Git clone to try the map, approve a new organisation and publish a simulated monitor reading on your own computer. The [walkthrough](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/airgradient.md) also covers a physical AirGradient monitor. Verification used a simulator. A physical monitor still needs a field test.

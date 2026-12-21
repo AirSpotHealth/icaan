@@ -138,6 +138,36 @@
         "photoId": {
           "type": "string",
           "format": "uuid"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "metres": {
+                "type": "number"
+              },
+              "confident": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "address",
+              "metres",
+              "confident"
+            ]
+          }
         }
       },
       "required": [

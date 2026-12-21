@@ -2,7 +2,11 @@ import type { components } from "@/lib/api.generated";
 import { ObservationTime } from "./observation-time";
 import { getPlaceTypeLabel } from "@/lib/place-types";
 export type ReviewItem = components["schemas"]["ReviewItem"];
-export type ReviewDraft = { note: string; checked: boolean };
+export type ReviewDraft = {
+  note: string;
+  checked: boolean;
+  matchChoice?: string;
+};
 export function ReviewReading({
   row,
   draft,
@@ -55,7 +59,8 @@ export function ReviewReading({
             </>
           ) : row.pm25 != null ? (
             <>
-              <strong>{row.pm25.toLocaleString()}</strong> <span>µg/m³ PM₂.₅</span>
+              <strong>{row.pm25.toLocaleString()}</strong>{" "}
+              <span>µg/m³ PM₂.₅</span>
             </>
           ) : row.temperature != null ? (
             <>
@@ -113,11 +118,7 @@ export function ReviewReading({
       {row.photoId && (
         <div style={{ marginBottom: "1rem" }}>
           <h3 style={{ marginBottom: "0.4rem" }}>Attached monitor photo</h3>
-          <a
-            href={`/api/photos/${row.photoId}`}
-            target="_blank"
-            rel="noopener"
-          >
+          <a href={`/api/photos/${row.photoId}`} target="_blank" rel="noopener">
             <img
               src={`/api/photos/${row.photoId}`}
               alt="Submitted monitor photo"
@@ -153,6 +154,30 @@ export function ReviewReading({
           onDecide("published");
         }}
       >
+        {Boolean(row.candidates?.length) && (
+          <label>
+            Match this reading to a location
+            <select
+              value={draft.matchChoice ?? ""}
+              disabled={busy}
+              onChange={(event) =>
+                onDraft({
+                  ...draft,
+                  matchChoice: event.target.value,
+                  checked: false,
+                })
+              }
+            >
+              <option value="">Choose a location</option>
+              {row.candidates?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.address} · {Math.round(c.metres)} m
+                </option>
+              ))}
+              <option value="new">Create a separate location</option>
+            </select>
+          </label>
+        )}
         <label htmlFor="review-feedback">Feedback to contributor</label>
         <p id="feedback-help" className="muted">
           Required when declining. Sent to the contributor, never shown on the
@@ -185,7 +210,11 @@ export function ReviewReading({
           <button
             type="submit"
             className="button"
-            disabled={busy || !draft.checked}
+            disabled={
+              busy ||
+              !draft.checked ||
+              Boolean(row.candidates?.length && !draft.matchChoice)
+            }
           >
             {busy ? "Saving…" : "Publish reading"}
           </button>

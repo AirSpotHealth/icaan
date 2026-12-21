@@ -170,10 +170,14 @@ func (s *Server) guestSubmission(w http.ResponseWriter, r *http.Request) {
 	raw, readErr := readInput(http.MaxBytesReader(w, r.Body, 8192))
 	_, fieldErr := inputObject(raw, guestInputFields)
 	if readErr != nil || fieldErr != nil || decodeInputModel(raw, &input) != nil || !input.Valid(time.Now()) {
-		fail(w, 400, "invalid_submission", "Check the place, coordinates, measurement values and observation time (within 89 days)")
+		fail(w, 400, "invalid_submission", "Check the place, coordinates, measurement values and observation time (within the upload window)")
 		return
 	}
 	res, err := s.store.SubmitGuest(r.Context(), s.clientHash(r), photoKey(r), input, s.cfg.AutoApproveSubmissions)
+	if errors.Is(err, services.ErrWindow) {
+		fail(w, 400, "invalid_time", services.ErrWindow.Error())
+		return
+	}
 	if errors.Is(err, services.ErrForbidden) {
 		w.Header().Set("Retry-After", secondsToMidnight(time.Now()))
 		fail(w, 429, "limited", "Daily guest submission limit reached. Sign in to submit more readings.")
@@ -215,7 +219,7 @@ func (s *Server) sensorSetup(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, services.ErrForbidden):
 		fail(w, 403, "forbidden", "An approved organization owner, active device and authorized public venue are required")
 	case errors.Is(err, services.ErrConflict):
-		fail(w, 409, "assignment_conflict", "Refresh the device and choose a time after its last reading, no more than 89 days ago and not in the future")
+		fail(w, 409, "assignment_conflict", "Refresh the device and choose a time after its last reading, within the upload window and not in the future")
 	case errors.Is(err, services.ErrInvalidSelection):
 		fail(w, 400, "invalid_assignment", "Check the venue and coordinates")
 	case err != nil:

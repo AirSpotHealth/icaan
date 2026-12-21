@@ -673,10 +673,10 @@ const sensorTest =
 test(sensorTest, async ({ page, request }, info) => {
   const [deviceId, key, venueId] =
     process.env["ICAAN_SENSOR_" + info.project.name]!.split(",");
-  const at = Date.now() - 90000;
+  const at = Date.now() - 240000;
   const reading = (index: number, co2: number) => ({
     id: randomUUID(),
-    observedAt: new Date(at + index * 15000).toISOString(),
+    observedAt: new Date(at + index * 60000).toISOString(),
     co2,
     humidity: 0,
     temperature: 21.5,
@@ -685,19 +685,18 @@ test(sensorTest, async ({ page, request }, info) => {
     qualityFlags: ["SYNTHETIC"],
     schemaVersion: 1,
   });
-  async function upload(event: ReturnType<typeof reading>, duplicate = false) {
+  async function upload(event: ReturnType<typeof reading>, duplicate = false, skipped = false) {
     const response = await request.post(api + "/api/v1/measurements/batches", {
       headers: { Authorization: "Device " + key },
       data: { deviceId, events: [event], backfill: false },
     });
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject(
-      duplicate
-        ? { accepted: 0, duplicates: 1 }
-        : { accepted: 1, duplicates: 0 },
+      { accepted: duplicate || skipped ? 0 : 1, duplicates: Number(duplicate), skipped: Number(skipped) },
     );
   }
   await upload(reading(0, 700));
+  await upload(reading(0.25, 999),false,true);
   // Route the fixed build-time public origin to the disposable service. Use
   // its actual tiles, JSON, native WebSocket handshake and live revisions.
   await page.route("**/api/v1/**", (route) => {

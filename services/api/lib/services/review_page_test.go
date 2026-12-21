@@ -94,10 +94,13 @@ func TestReviewPagesOrderingDeletionAndRevocation(t *testing.T) {
 	if _, err = admin.Exec(ctx, "DELETE FROM app.submissions WHERE subject=$1 AND id=$2", boundary.Subject, boundary.ID); err != nil {
 		t.Fatal(err)
 	}
-	for pages := 0; next != ""; pages++ {
-		if pages > 20 {
+	// Other suites can leave more than 20 pages of unrelated pending fixtures.
+	visited := map[string]bool{}
+	for next != "" {
+		if visited[next] {
 			t.Fatal("cursor loop")
 		}
+		visited[next] = true
 		rows, next, err = store.ReviewPage(ctx, reviewer, next, 25)
 		if err != nil || len(rows) > 25 {
 			t.Fatal("later page", err)

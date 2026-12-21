@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readingLabelCandidates } from "./map-reading-labels";
+import { pinImageExpression, readingLabelCandidates } from "./map-reading-labels";
 
 test("dense live updates select one stable label per cell without altering readings", () => {
   const points = Array.from({ length: 1000 }, (_, i) => ({
@@ -37,4 +37,13 @@ test("labels spread across cells, refine with zoom and handle world edges", () =
     ),
   ).toEqual(new Set(["east", "west"]));
   expect(readingLabelCandidates([], 15).size).toBe(0);
+});
+
+test("shows a neutral pin for an empty venue and retains zero readings", () => {
+  expect(pinImageExpression("co2")).toEqual([
+    "case",
+    ["has", "co2"],
+    expect.any(Array),
+    "pin-neutral",
+  ]);
 });

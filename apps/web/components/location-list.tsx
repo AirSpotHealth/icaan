@@ -191,18 +191,22 @@ export function LocationList({
                       <span className="row-place">
                         <strong>{row.name}</strong>
                         {row.address && <small>{row.address}</small>}
-                        <time dateTime={row.observedAt}>
-                          {new Date(row.observedAt).toLocaleDateString(
-                            undefined,
-                            {
-                              timeZone: "UTC",
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            },
-                          )}{" "}
-                          · UTC
-                        </time>
+                        {!row.observedAt ? (
+                          <small>No readings yet</small>
+                        ) : (
+                          <time dateTime={row.observedAt}>
+                            {new Date(row.observedAt).toLocaleDateString(
+                              undefined,
+                              {
+                                timeZone: "UTC",
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}{" "}
+                            · UTC
+                          </time>
+                        )}
                       </span>
                       <span
                         className="row-reading"

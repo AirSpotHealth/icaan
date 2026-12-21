@@ -1,6 +1,23 @@
 // Code generated from contracts/openapi.json; DO NOT EDIT.
 package httpapi
 
+var contributionFields = objectFields{
+	"co2":         false,
+	"deviceRef":   false,
+	"humidity":    false,
+	"id":          true,
+	"latitude":    true,
+	"longitude":   true,
+	"name":        true,
+	"needsReview": false,
+	"observedAt":  true,
+	"placeType":   false,
+	"pm25":        false,
+	"receivedAt":  true,
+	"sourceCode":  true,
+	"temperature": false,
+}
+
 var batchInputFields = objectFields{
 	"backfill": true,
 	"deviceId": true,

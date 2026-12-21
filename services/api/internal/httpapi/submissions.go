@@ -42,11 +42,15 @@ func (s *Server) submissions(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "POST" {
 		input, e = decodeSubmission(http.MaxBytesReader(w, r.Body, 8192))
 		if e != nil || !input.Valid(time.Now()) {
-			fail(w, 400, "invalid_submission", "Check the place, coordinates, measurement values, instrument and observation time (within 89 days)")
+			fail(w, 400, "invalid_submission", "Check the place, coordinates, measurement values, instrument and observation time (within the upload window)")
 			return
 		}
 	}
 	out, e := s.store.SaveSubmission(r.Context(), subject, input, s.cfg.AutoApproveSubmissions)
+	if errors.Is(e, services.ErrWindow) {
+		fail(w, 400, "invalid_time", services.ErrWindow.Error())
+		return
+	}
 	if errors.Is(e, services.ErrInvalidRevision) {
 		fail(w, 400, "invalid_revision", "Only your declined readings can be revised. Refresh your readings and try again.")
 		return

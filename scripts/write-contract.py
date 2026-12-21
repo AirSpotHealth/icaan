@@ -14,7 +14,7 @@ SINGLE_SCHEMAS = ("additionalProperties", "unevaluatedProperties", "propertyName
                   "items", "contains", "unevaluatedItems", "not", "if", "then", "else", "contentSchema")
 SCHEMA_ARRAYS = ("allOf", "anyOf", "oneOf", "prefixItems")
 SCHEMA_MAPS = ("properties", "patternProperties", "dependentSchemas", "$defs")
-INPUT_OBJECTS = {"Batch": "batchInputFields", "Event": "eventInputFields",
+INPUT_OBJECTS = {"Contribution": "contributionFields", "Batch": "batchInputFields", "Event": "eventInputFields",
                  "GuestInput": "guestInputFields", "SubmissionInput": "submissionInputFields",
                  "ReportInput": "reportInputFields", "CheckReport": "checkReportFields",
                  "SensorAssignment": "sensorAssignmentFields"}

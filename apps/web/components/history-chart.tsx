@@ -13,10 +13,12 @@ import {
 export function HistoryChart({
   data,
   range,
+  daily = false,
   metric,
 }: {
   data: ChartReading[];
   metric: HistoryMetric;
+  daily?: boolean;
   range: { start: number; end: number };
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export function HistoryChart({
   const y = (value: number) => bottom - ((value - min) / (max - min)) * 144;
   const index = Math.min(selected ?? data.length - 1, data.length - 1);
   const active = data[index];
-  const segments = historySegments(data);
+  const segments = historySegments(data, daily ? 86400000 : 3600000);
   function inspect(event: React.PointerEvent<SVGSVGElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     const ratio = Math.max(
@@ -69,7 +71,7 @@ export function HistoryChart({
         className="history-plot"
         tabIndex={0}
         role="group"
-        aria-label={`${label} history chart. Use left and right arrow keys to inspect hourly readings.`}
+        aria-label={`${label} history chart. Use left and right arrow keys to inspect ${daily ? "daily" : "hourly"} readings.`}
         aria-describedby={description}
         onKeyDown={(event) => {
           if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
@@ -98,9 +100,23 @@ export function HistoryChart({
           onPointerMove={inspect}
         >
           <defs>
-            <linearGradient id={`${description}-fill`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent, #0f766e)" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="var(--accent, #0f766e)" stopOpacity="0.01" />
+            <linearGradient
+              id={`${description}-fill`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop
+                offset="0%"
+                stopColor="var(--accent, #0f766e)"
+                stopOpacity="0.18"
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--accent, #0f766e)"
+                stopOpacity="0.01"
+              />
             </linearGradient>
           </defs>
           {ticks.map((value) => (
@@ -130,7 +146,9 @@ export function HistoryChart({
                   fill={`url(#${description}-fill)`}
                   points={`${x(segment[0].time)},${bottom} ${segment
                     .map((p) => `${x(p.time)},${y(p.value)}`)
-                    .join(" ")} ${x(segment[segment.length - 1].time)},${bottom}`}
+                    .join(
+                      " ",
+                    )} ${x(segment[segment.length - 1].time)},${bottom}`}
                 />
                 <polyline
                   className="history-line"

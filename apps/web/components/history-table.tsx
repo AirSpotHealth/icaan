@@ -10,9 +10,11 @@ import {
 export function HistoryTable({
   data,
   metric,
+  daily = false,
 }: {
   data: ChartReading[];
   metric: HistoryMetric;
+  daily?: boolean;
 }) {
   const [tableOpen, setTableOpen] = useState(false);
   const { label, unit } = historyMetrics[metric];
@@ -27,10 +29,15 @@ export function HistoryTable({
           className="history-table-scroll"
           tabIndex={0}
           role="region"
-          aria-label="Hourly measurements table"
+          aria-label={
+            daily ? "Daily measurements table" : "Hourly measurements table"
+          }
         >
           <table>
-            <caption>Hourly averages, not individual sensor samples</caption>
+            <caption>
+              {daily ? "Daily" : "Hourly"} averages, not individual sensor
+              samples
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Time (UTC)</th>

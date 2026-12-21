@@ -38,23 +38,25 @@ type Batch struct {
 	Backfill bool    `json:"backfill"`
 }
 type Result struct {
+	Skipped    int   `json:"skipped"`
 	Accepted   int   `json:"accepted"`
 	Duplicates int   `json:"duplicates"`
 	Revision   int64 `json:"revision"`
 }
 type Principal struct{ DeviceID, OrgID, Subject string }
 type Point struct {
-	Value      *float64  `json:"value,omitempty"`
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	Address    string    `json:"address"`
-	Longitude  float64   `json:"longitude"`
-	Latitude   float64   `json:"latitude"`
-	CO2        *float64  `json:"co2,omitempty"`
-	ObservedAt time.Time `json:"observedAt"`
-	Revision   int64     `json:"revision"`
+	Value      *float64   `json:"value,omitempty"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Address    string     `json:"address"`
+	Longitude  float64    `json:"longitude"`
+	Latitude   float64    `json:"latitude"`
+	CO2        *float64   `json:"co2,omitempty"`
+	ObservedAt *time.Time `json:"observedAt,omitempty"`
+	Revision   int64      `json:"revision"`
 }
 type VenueDetail struct {
+	Credit *Credit `json:"credit,omitempty"`
 	Point
 	Temperature *float64 `json:"temperature,omitempty"`
 	Humidity    *float64 `json:"humidity,omitempty"`
@@ -105,7 +107,7 @@ func (b Batch) Validate(now time.Time) error {
 				return errors.New("invalid quality flag")
 			}
 		}
-		if e.ObservedAt.Before(now.Add(-89*24*time.Hour)) || e.ObservedAt.After(now.Add(5*time.Minute)) {
+		if e.ObservedAt.Before(now.Add(-364*24*time.Hour)) || e.ObservedAt.After(now.Add(5*time.Minute)) {
 			return errors.New("timestamp outside online ingestion window")
 		}
 		if !b.Backfill && e.ObservedAt.Before(now.Add(-24*time.Hour)) {

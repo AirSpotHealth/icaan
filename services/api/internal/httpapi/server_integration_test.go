@@ -201,6 +201,15 @@ func TestHTTPUploadToLiveAndRestart(t *testing.T) {
 	}
 	response.Body.Close()
 	historyURL := restarted.URL + "/api/v1/venues/" + venue + "/history?from=" + detail.ObservedAt.Add(-time.Hour).UTC().Format(time.RFC3339) + "&to=" + detail.ObservedAt.Add(time.Hour).UTC().Format(time.RFC3339)
+	longURL := restarted.URL + "/api/v1/venues/" + venue + "/history?from=" + detail.ObservedAt.Add(-32*24*time.Hour).UTC().Format(time.RFC3339) + "&to=" + detail.ObservedAt.Add(time.Hour).UTC().Format(time.RFC3339)
+	firstPage, err := http.Get(longURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstPage.Body.Close()
+	if firstPage.StatusCode != 200 || firstPage.Header.Get("X-Next-Cursor") != detail.ObservedAt.UTC().Truncate(time.Hour).Add(-24*time.Hour).Format(time.RFC3339) {
+		t.Fatal("invalid UTC history page", firstPage.StatusCode, firstPage.Header.Get("X-Next-Cursor"))
+	}
 	historyResponse, historyError := http.Get(historyURL)
 	if historyError != nil {
 		t.Fatal(historyError)

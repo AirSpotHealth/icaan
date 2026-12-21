@@ -8,10 +8,11 @@ import (
 )
 
 type ReviewDecision struct {
-	Subject  string `json:"subject"`
-	ID       string `json:"id"`
-	Decision string `json:"decision"`
-	Note     string `json:"note"`
+	MatchChoice string `json:"matchChoice,omitempty"`
+	Subject     string `json:"subject"`
+	ID          string `json:"id"`
+	Decision    string `json:"decision"`
+	Note        string `json:"note"`
 }
 
 func (s *Store) Review(ctx context.Context, subject string, input *ReviewDecision) (json.RawMessage, error) {
@@ -27,6 +28,9 @@ func (s *Store) Review(ctx context.Context, subject string, input *ReviewDecisio
 	if input == nil {
 		e = tx.QueryRow(ctx, "SELECT coalesce(jsonb_agg(q),'[]'::jsonb) FROM app.review_queue() q").Scan(&result)
 	} else {
+		if _, e = tx.Exec(ctx, "SELECT set_config('app.match_choice',$1,true)", input.MatchChoice); e != nil {
+			return nil, e
+		}
 		e = tx.QueryRow(ctx, "SELECT app.review_submission($1,$2,$3,$4)", input.Subject, input.ID, input.Decision, input.Note).Scan(&result)
 	}
 	if e != nil {

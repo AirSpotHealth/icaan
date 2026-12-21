@@ -97,6 +97,7 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("POST /api/v1/submissions", s.submissions)
 	m.HandleFunc("POST /api/v1/measurements/{id}/approval", s.approve)
 	m.HandleFunc("GET /healthz", s.health)
+	m.HandleFunc("POST /api/v1/contributions", s.contribute)
 	m.HandleFunc("POST /api/v1/measurements/batches", s.ingest)
 	m.HandleFunc("GET /api/v1/map/snapshot", s.snapshot)
 	m.HandleFunc("GET /api/v1/map/tiles/{z}/{x}/{y}", s.tile)
@@ -212,6 +213,10 @@ func (s *Server) ingest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, e := s.store.Ingest(r.Context(), p, b)
+	if errors.Is(e, services.ErrWindow) {
+		fail(w, 400, "invalid_time", services.ErrWindow.Error())
+		return
+	}
 	if errors.Is(e, services.ErrConflict) {
 		fail(w, 409, "conflict", e.Error())
 		return
@@ -287,14 +292,23 @@ func (s *Server) history(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	from, e := time.Parse(time.RFC3339, r.URL.Query().Get("from"))
 	to, e2 := time.Parse(time.RFC3339, r.URL.Query().Get("to"))
-	if !services.UUID(id) || e != nil || e2 != nil || !to.After(from) || to.Sub(from) > 31*24*time.Hour {
-		fail(w, 400, "invalid_range", "Use an increasing range of at most 31 days")
+	if !services.UUID(id) || e != nil || e2 != nil || !to.After(from) || from.Year() < 1 || to.Year() < 1 {
+		fail(w, 400, "invalid_range", "Use an increasing date range")
 		return
+	}
+	// Split only on UTC hour boundaries so partial edge buckets never repeat.
+	next := ""
+	if to.Sub(from) > 31*24*time.Hour {
+		to = from.UTC().Truncate(time.Hour).Add(31 * 24 * time.Hour)
+		next = to.Format(time.RFC3339)
 	}
 	out, e := s.store.History(r.Context(), id, from, to)
 	if e != nil {
 		internal(w, e)
 		return
+	}
+	if next != "" {
+		w.Header().Set("X-Next-Cursor", next)
 	}
 	write(w, 200, out)
 }

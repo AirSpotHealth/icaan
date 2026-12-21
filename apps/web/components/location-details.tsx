@@ -5,6 +5,7 @@ import { useLiveLocation } from "./use-live-location";
 import { ReadingAge, useReadingClock } from "./reading-age";
 import { UIIcon } from "./ui-icon";
 import { ReadingReport } from "@/components/reading-report";
+import { ReadingCredit } from "@/components/reading-credit";
 import { ReadingMetrics } from "./reading-metrics";
 import { History } from "./history";
 import { ShareLocation } from "./share-location";
@@ -92,7 +93,9 @@ export function LocationDetails({
           <p role="status" className="detail-loading">
             Loading readings…
           </p>
-        ) : data ? (
+        ) : data && !data.observedAt ? (
+          <p className="detail-loading">No readings yet</p>
+        ) : data?.observedAt ? (
           <>
             <div
               className="detail-hero"
@@ -154,6 +157,7 @@ export function LocationDetails({
                 </time>
               </p>
             </div>
+            <ReadingCredit credit={data.credit} />
             <ReadingMetrics reading={data} primary={metric} />
             <p className="muted detail-disclaimer">
               Conditions may have changed since this reading.

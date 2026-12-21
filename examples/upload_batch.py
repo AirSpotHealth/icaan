@@ -93,9 +93,11 @@ def acknowledgement(raw, count):
     except (ValueError, UnicodeError, RecursionError) as error:
         raise UploadError("Invalid acknowledgement; retain the batch for reconciliation.") from error
     keys = ("accepted", "duplicates", "revision")
+    if isinstance(result, dict) and "skipped" in result:
+        keys += ("skipped",)
     if (not isinstance(result, dict)
             or any(type(result.get(key)) is not int or result[key] < 0 for key in keys)
-            or result["accepted"] + result["duplicates"] != count):
+            or result["accepted"] + result["duplicates"] + result.get("skipped", 0) != count):
         raise UploadError("Incomplete acknowledgement; retain the batch for reconciliation.")
     return {key: result[key] for key in keys}
 

@@ -60,6 +60,33 @@
             "beauticians",
             "other"
           ]
+        },
+        "credit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "venueSources"
+          ],
+          "properties": {
+            "originalSource": {
+              "type": "string"
+            },
+            "contributor": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "venueSources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "required": [
@@ -68,7 +95,6 @@
         "address",
         "longitude",
         "latitude",
-        "observedAt",
         "revision"
       ],
       "additionalProperties": false,
