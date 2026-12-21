@@ -18,10 +18,8 @@ export function useLiveLocation(id: string | undefined, revision: number) {
     if (!id) return;
     const controller = new AbortController();
     let requestedRevision = -1;
-    let inFlight = false;
     async function refresh() {
-      if (inFlight || requestedRevision === latestRevision.current) return;
-      inFlight = true;
+      if (requestedRevision === latestRevision.current) return;
       requestedRevision = latestRevision.current;
       const startedRevision = requestedRevision;
       try {
@@ -49,16 +47,19 @@ export function useLiveLocation(id: string | undefined, revision: number) {
       } catch {
         if (!controller.signal.aborted)
           setError("Could not refresh this location. Please try again.");
-      } finally {
-        inFlight = false;
       }
     }
-    void refresh();
-    // A trailing debounce would starve under a continuous stream of changes.
-    const timer = setInterval(() => void refresh(), 1000);
+    // Wait a full second after completion. Fixed ticks can bunch up when
+    // the browser is busy, while a trailing debounce can starve live updates.
+    let timer: ReturnType<typeof setTimeout>;
+    async function tick() {
+      await refresh();
+      if (!controller.signal.aborted) timer = setTimeout(tick, 1000);
+    }
+    void tick();
     return () => {
       controller.abort();
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [id, attempt]);
   return {

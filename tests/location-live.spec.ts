@@ -214,6 +214,9 @@ test("selected reading and open history follow live changes without remounting o
     );
   await expect(page.locator(".mapboxgl-map")).toHaveCount(1);
   expect(state.styleLoads).toBe(1);
+  // A response can include 720 before the last socket delta is processed.
+  // Let that queued refresh finish before isolating an unrelated venue.
+  await page.waitForTimeout(1200);
   const quietCount = state.requests.length;
   change(721, false, true);
   await page.waitForTimeout(1200);
