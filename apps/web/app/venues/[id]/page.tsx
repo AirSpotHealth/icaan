@@ -31,13 +31,14 @@ export default async function VenuePage({
 }) {
   const v = await venue((await params).id);
   const band = v.co2 == null ? null : getAirQualityBand("co2", v.co2);
-  const metric = band
-    ? "co2"
-    : v.temperature != null
-      ? "temperature"
-      : v.humidity != null
-        ? "humidity"
-        : "pm25";
+  const metric =
+    band || v.summaryHour
+      ? "co2"
+      : v.temperature != null
+        ? "temperature"
+        : v.humidity != null
+          ? "humidity"
+          : "pm25";
   return (
     <>
       <SiteHeader />
@@ -47,7 +48,9 @@ export default async function VenuePage({
         </a>
         <VenueOverview place={v} metric={metric}>
           {!v.observedAt ? (
-            <p>No readings yet</p>
+            <p>
+              {v.summaryHour ? "Historical summaries only" : "No readings yet"}
+            </p>
           ) : (
             <section
               className={styles.latest}

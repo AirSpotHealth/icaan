@@ -241,12 +241,12 @@ func (s *Store) Snapshot(ctx context.Context, b Bounds, filters ...MapFilter) (S
 }
 func (s *Store) Detail(ctx context.Context, id string) (VenueDetail, error) {
 	var p VenueDetail
-	e := s.Pool.QueryRow(ctx, "SELECT v.*,app.public_credit(v.id) FROM app.public_venue($1) v", id).Scan(&p.ID, &p.Name, &p.Address, &p.Longitude, &p.Latitude, &p.CO2, &p.ObservedAt, &p.Revision, &p.Temperature, &p.Humidity, &p.PM25, &p.PlaceType, &p.Credit)
+	e := s.Pool.QueryRow(ctx, "SELECT v.*,app.public_credit(v.id),app.public_summary_hour(v.id) FROM app.public_venue(app.public_venue_id($1)) v", id).Scan(&p.ID, &p.Name, &p.Address, &p.Longitude, &p.Latitude, &p.CO2, &p.ObservedAt, &p.Revision, &p.Temperature, &p.Humidity, &p.PM25, &p.PlaceType, &p.Credit, &p.SummaryHour)
 	return p, e
 }
 func (s *Store) History(ctx context.Context, id string, from, to time.Time) ([]HistoryPoint, error) {
 	out := []HistoryPoint{}
-	rows, e := s.Pool.Query(ctx, "SELECT * FROM app.public_history_metrics($1,$2,$3)", id, from, to)
+	rows, e := s.Pool.Query(ctx, "SELECT * FROM app.public_history_metrics(app.public_venue_id($1),$2,$3)", id, from, to)
 	if e != nil {
 		return nil, e
 	}

@@ -24,6 +24,19 @@ class MemoryStorage:
     def __init__(self):
         self.objects = {}
         self.corrupt = False
+        self.bad_manifest = False
+        self.versioned = False
+        self.ignore_delete = False
+
+    def get_bucket_versioning(self, Bucket):
+        return {"Status": "Enabled"} if self.versioned else {}
+
+    def head_object(self, Bucket, Key):
+        from botocore.exceptions import ClientError
+
+        if Key not in self.objects:
+            raise ClientError({"Error": {"Code": "404"}}, "HeadObject")
+        return {}
 
     def upload_file(self, path, bucket, key, ExtraArgs=None):
         self.objects[key] = Path(path).read_bytes()
@@ -32,10 +45,11 @@ class MemoryStorage:
         Path(path).write_bytes(b"corrupt" if self.corrupt else self.objects[key])
 
     def delete_object(self, Bucket, Key):
-        self.objects.pop(Key, None)
+        if not self.ignore_delete:
+            self.objects.pop(Key, None)
 
     def put_object(self, **kwargs):
-        self.objects[kwargs["Key"]] = kwargs["Body"]
+        self.objects[kwargs["Key"]] = b"{}" if self.bad_manifest else kwargs["Body"]
 
 
 class ArchiveRoundTrip(unittest.TestCase):
@@ -58,10 +72,13 @@ class ArchiveRoundTrip(unittest.TestCase):
             when = datetime.now(timezone.utc).replace(
                 hour=12, minute=0, second=0, microsecond=0
             ) - timedelta(days=370)
-            while db.execute(
-                "SELECT FROM app.archive_manifests WHERE range_start<=%s AND range_end>%s",
-                (when, when),
-            ).fetchone() is not None:
+            while (
+                db.execute(
+                    "SELECT FROM app.archive_manifests WHERE range_start<=%s AND range_end>%s",
+                    (when, when),
+                ).fetchone()
+                is not None
+            ):
                 when -= timedelta(days=1)
             db.execute(
                 "INSERT INTO app.organizations VALUES(%s,'SYNTHETIC archive test')",
@@ -76,7 +93,10 @@ class ArchiveRoundTrip(unittest.TestCase):
                 (org, device, event, venue, when),
             )
             with psycopg.connect(dsn) as locker:
-                locker.execute("SELECT pg_advisory_xact_lock(52811492,%s)", (int(when.timestamp() // 86400),))
+                locker.execute(
+                    "SELECT pg_advisory_xact_lock(52811492,%s)",
+                    (int(when.timestamp() // 86400),),
+                )
                 with self.assertRaises(psycopg.errors.SerializationFailure):
                     db.execute(
                         "INSERT INTO app.measurements(org_id,device_id,event_id,venue_id,observed_at,co2,source,published) VALUES(%s,%s,%s,%s,%s,812,'synthetic-race',true)",
@@ -105,6 +125,10 @@ class ArchiveRoundTrip(unittest.TestCase):
                     1,
                 )
                 storage.corrupt = False
+                storage.bad_manifest = True
+                with self.assertRaisesRegex(ValueError, "Remote manifest mismatch"):
+                    run()
+                storage.bad_manifest = False
                 run()
             self.assertEqual(
                 db.execute(
@@ -160,6 +184,19 @@ class ArchiveRoundTrip(unittest.TestCase):
             )
 
             from archive import expire
+            from restore_check import prepare, stage
+
+            chunk = manifest["chunk"].split(".")[-1]
+            with db.transaction(force_rollback=True):
+                prepare(db)
+                self.assertEqual(stage(db, storage, "test", chunk), manifest["rows"])
+                self.assertEqual(
+                    db.execute(
+                        "SELECT co2 FROM pg_temp.archive_stage WHERE event_id=%s",
+                        (event,),
+                    ).fetchone(),
+                    (812,),
+                )
 
             self.assertEqual(expire(db, storage, "test"), 0)
             with db.transaction(force_rollback=True):
@@ -173,8 +210,76 @@ class ArchiveRoundTrip(unittest.TestCase):
                 )
                 self.assertEqual(expire(db, storage, "test"), 1)
                 self.assertIn(manifest["key"], storage.objects)
+                db.execute(
+                    """INSERT INTO app.latest(venue_id,org_id,device_id,event_id,observed_at,co2,revision)
+                    VALUES(%s,%s,%s,%s,%s,812,1)""",
+                    (venue, org, device, event, when),
+                )
+                db.execute(
+                    """INSERT INTO app.reading_reports(venue_id,revision,observed_at,reason,co2)
+                    VALUES(%s,1,%s,'value',812)""",
+                    (venue, when),
+                )
+                db.execute(
+                    """INSERT INTO app.submissions(id,subject,name,address,latitude,longitude,co2,
+                    observed_at,instrument,status,published_venue) VALUES(%s,%s,'Synthetic','',1,2,812,%s,'','published',%s)""",
+                    (event, uuid.uuid4(), when, venue),
+                )
+                storage.versioned = True
+                with self.assertRaisesRegex(ValueError, "unversioned"):
+                    expire(db, storage, "test", True)
+                storage.versioned = False
+                storage.ignore_delete = True
+                with self.assertRaisesRegex(ValueError, "not confirmed"):
+                    expire(db, storage, "test", True)
+                self.assertEqual(
+                    db.execute(
+                        "SELECT co2 FROM app.latest WHERE venue_id=%s", (venue,)
+                    ).fetchone(),
+                    (812,),
+                )
+                storage.ignore_delete = False
                 self.assertEqual(expire(db, storage, "test", True), 1)
+                self.assertEqual(
+                    db.execute(
+                        "SELECT co2 FROM app.public_venue(%s)", (venue,)
+                    ).fetchone(),
+                    (None,),
+                )
+                self.assertEqual(
+                    db.execute(
+                        "SELECT co2 FROM app.reading_reports WHERE venue_id=%s",
+                        (venue,),
+                    ).fetchone(),
+                    (None,),
+                )
+                self.assertEqual(
+                    db.execute(
+                        "SELECT co2,metrics_expired_at IS NOT NULL FROM app.submissions WHERE id=%s",
+                        (event,),
+                    ).fetchone(),
+                    (None, True),
+                )
+                self.assertNotIn(manifest["key"] + ".manifest.json", storage.objects)
                 self.assertNotIn(manifest["key"], storage.objects)
+                with self.assertRaisesRegex(ValueError, "Missing or expired"):
+                    stage(db, storage, "test", chunk)
+                with db.transaction(force_rollback=True):
+                    db.execute("SET LOCAL ROLE icaan_api")
+                    self.assertEqual(
+                        db.execute(
+                            "SELECT app.public_summary_hour(%s)", (venue,)
+                        ).fetchone(),
+                        (when,),
+                    )
+                    self.assertEqual(
+                        db.execute(
+                            "SELECT co2,count FROM app.public_history_metrics(%s,%s,%s)",
+                            (venue, when, when + timedelta(hours=1)),
+                        ).fetchone(),
+                        (812, 1),
+                    )
+
                 self.assertEqual(
                     db.execute(
                         "SELECT outcome FROM app.duplicate_decisions WHERE canonical_event=%s",
@@ -182,7 +287,10 @@ class ArchiveRoundTrip(unittest.TestCase):
                     ).fetchone(),
                     ("duplicate",),
                 )
-                with self.assertRaises(psycopg.errors.InvalidParameterValue), db.transaction():
+                with (
+                    self.assertRaises(psycopg.errors.InvalidParameterValue),
+                    db.transaction(),
+                ):
                     db.execute(
                         "INSERT INTO app.measurements(org_id,device_id,event_id,venue_id,observed_at,co2,source,published) VALUES(%s,%s,%s,%s,%s,812,'synthetic-restore',true)",
                         (org, device, event, venue, when),

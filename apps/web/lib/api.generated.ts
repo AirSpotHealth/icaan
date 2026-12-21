@@ -1467,6 +1467,11 @@ export interface components {
             latitude: number;
             /** @description Parts per million. Omitted when the observation or bucket has no CO2 sample. */
             co2?: number;
+            /**
+             * Format: date-time
+             * @description Last UTC hourly summary when raw readings have expired. This is a bucket start, not a live reading.
+             */
+            summaryHour?: string;
             /** Format: date-time */
             observedAt?: string;
             revision: number;

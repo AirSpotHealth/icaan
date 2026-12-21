@@ -26,6 +26,11 @@
           "type": "number",
           "description": "Parts per million. Omitted when the observation or bucket has no CO2 sample."
         },
+        "summaryHour": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last UTC hourly summary when raw readings have expired. This is a bucket start, not a live reading."
+        },
         "observedAt": {
           "type": "string",
           "format": "date-time"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily iCAAN sealed data processing
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Australia/Sydney
+Persistent=true
+Unit=icaan-archive.service
+
+[Install]
+WantedBy=timers.target

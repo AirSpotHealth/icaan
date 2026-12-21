@@ -19,6 +19,7 @@ export function VenueOverview({
   metric: HistoryMetric;
   children: ReactNode;
 }) {
+  const historyAnchor = place.observedAt ?? place.summaryHour;
   const router = useRouter();
   const [historyRevision, setHistoryRevision] = useState(0);
   const [open, setOpen] = useState(false);
@@ -71,13 +72,13 @@ export function VenueOverview({
       </header>
       <div className={styles.measurements}>
         {children}
-        {place.observedAt && (
+        {historyAnchor && (
           <div className={styles.history}>
             <History
               key={metric}
               initialMetric={metric}
               id={place.id}
-              observedAt={place.observedAt}
+              observedAt={historyAnchor}
               revision={historyRevision}
             />
           </div>

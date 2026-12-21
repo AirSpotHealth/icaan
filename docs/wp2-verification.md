@@ -1,6 +1,6 @@
 # WP2 historical data verification
 
-This is the local evidence for the unreleased changes after v0.2.0 (833bfd5). The ten rows follow the July Kanro proposal, page 8. Production migration, deletion and deployment each require a separate decision.
+See [venue integrity, automated archival and recovery](wp2-operations.md) for the follow-up through migration 041. This document records the initial local evidence after v0.2.0 (833bfd5). The ten rows follow the July Kanro proposal, page 8. Production migration, deletion and deployment each require a separate decision.
 
 | Deliverable | Implementation | Local evidence and limits |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ The operator setting app.storage_policy.online_days accepts 2 through 365. Lower
 
 The worker still removes verified online chunks during normal archival. It only reports due archive expirations unless ARCHIVE_APPLY_EXPIRY=true. Keep expiry disabled pending separate approval. The five calendar years start at first verified entry. Older manifests use the recorded verification time. Preserve archived_at when restoring or moving a file. Keep sealed ranges to protect summaries and block reimport. A restore from a pre-expiry backup must reconcile against the current expiry ledger before serving traffic.
 
-Expiry targets the archive object and companion manifest. Before claiming summaries-only retention, check separate copies in latest readings, submissions, report snapshots, backups and object versions. Verify remote recovery, scheduling, alerts and deletion independently.
+Expiry also clears measurement values in latest readings, published submissions and report snapshots. Check independent backups, attachments and object versions separately. Verify remote recovery, scheduling, alerts and deletion independently.
 
 ## Local checks
 

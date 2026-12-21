@@ -1,0 +1,16 @@
+[Unit]
+Description=Check iCAAN archive freshness, backlog and expiry
+After=network-online.target
+OnFailure=icaan-archive-alert@%n.service
+
+[Service]
+Type=oneshot
+User=icaan-archive
+EnvironmentFile=/etc/icaan/archive.env
+WorkingDirectory=/opt/icaan/archive
+ExecStart=/opt/icaan/archive/venv/bin/python -Bu archive.py check
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+TimeoutStartSec=2min

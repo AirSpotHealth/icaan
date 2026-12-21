@@ -1,5 +1,7 @@
 """Archive sealed chunks. A successful remote read-back is required before deletion."""
 
+import argparse
+import re
 import hashlib
 import json
 import os
@@ -7,6 +9,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import boto3
+from botocore.exceptions import ClientError
 import psycopg
 from psycopg import sql
 import pyarrow as pa
@@ -67,21 +70,66 @@ def expire(db, s3, bucket, apply=False):
     rows = db.execute("""SELECT chunk_name,object_key FROM app.archive_manifests
  WHERE expired_at IS NULL AND archived_at+interval '5 years'<=now()
  ORDER BY archived_at""").fetchall()
-    if apply:
+    if apply and rows:
+        # Versioned storage would preserve hidden raw copies after DeleteObject.
+        if s3.get_bucket_versioning(Bucket=bucket).get("Status"):
+            raise ValueError("Expiry requires a dedicated unversioned bucket")
         for chunk, key in rows:
-            if not key.startswith("measurements/") or not key.endswith(".parquet"):
-                raise ValueError("Unexpected archive key")
-            # Both operations are idempotent if interrupted before the database update.
-            for obj in (key, key + ".manifest.json"):
-                s3.delete_object(Bucket=bucket, Key=obj)
-            db.execute(
-                "UPDATE app.archive_manifests SET expired_at=clock_timestamp() WHERE chunk_name=%s AND object_key=%s",
-                (chunk, key),
-            )
+            with db.transaction():
+                digest, start = db.execute(
+                    """SELECT sha256,range_start FROM app.archive_manifests
+                    WHERE chunk_name=%s AND object_key=%s AND expired_at IS NULL
+                    AND archived_at+interval '5 years'<=now() FOR UPDATE""",
+                    (chunk, key),
+                ).fetchone()
+                if (
+                    not re.fullmatch(r"[a-f0-9]{64}", digest)
+                    or key != f"measurements/{start:%Y/%m/%d}/{chunk}-{digest}.parquet"
+                ):
+                    raise ValueError("Unexpected archive key")
+                # All database checks precede external deletes. Commit only
+                # after both keys are absent. Retries tolerate a partial delete.
+                db.execute("SELECT app.finish_archive_expiry(%s,%s)", (chunk, key))
+                for obj in (key, key + ".manifest.json"):
+                    s3.delete_object(Bucket=bucket, Key=obj)
+                    try:
+                        s3.head_object(Bucket=bucket, Key=obj)
+                    except ClientError as exc:
+                        if exc.response["Error"]["Code"] not in ("404", "NoSuchKey"):
+                            raise
+                    else:
+                        raise ValueError("Remote archive deletion not confirmed")
     return len(rows)
 
 
-def run():
+def inspect(mode):
+    with psycopg.connect(os.environ["ARCHIVE_DATABASE_URL"]) as db:
+        db.execute("SET TRANSACTION READ ONLY")
+        days, eligible, due = db.execute("""SELECT online_days,
+          (SELECT count(*) FROM timescaledb_information.chunks WHERE hypertable_schema='app'
+           AND hypertable_name='measurements' AND range_end<now()-make_interval(days=>online_days)),
+          (SELECT count(*) FROM app.archive_manifests WHERE expired_at IS NULL
+           AND archived_at+interval '5 years'<=now()) FROM app.storage_policy""").fetchone()
+        health = db.execute("""SELECT last_success>=now()-interval '26 hours',deferred
+                               FROM app.archive_health""").fetchone()
+        print(
+            json.dumps(
+                dict(
+                    onlineDays=days,
+                    eligibleChunks=eligible,
+                    dueForExpiry=due,
+                    recent=bool(health and health[0]),
+                    deferred=health[1] if health else None,
+                )
+            )
+        )
+        if mode == "check" and (
+            not health or not health[0] or health[1] or due or eligible > 2
+        ):
+            raise SystemExit("Archive stale, deferred or overdue")
+
+
+def storage_client():
     required = [
         "ARCHIVE_DATABASE_URL",
         "R2_ENDPOINT",
@@ -91,31 +139,37 @@ def run():
     ]
     if any(not os.getenv(k) for k in required):
         raise SystemExit("Archive environment is incomplete")
-    s3 = boto3.client(
+    return boto3.client(
         "s3",
         endpoint_url=os.environ["R2_ENDPOINT"],
         region_name="auto",
         aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
     )
+
+
+def run():
+    s3 = storage_client()
     bucket = os.environ["R2_BUCKET"]
     with psycopg.connect(os.environ["ARCHIVE_DATABASE_URL"], autocommit=True) as db:
         if not db.execute("SELECT pg_try_advisory_lock(52811492)").fetchone()[0]:
             raise SystemExit("Another archive process owns the lock")
         db.execute("SET TIME ZONE 'UTC'")
-        print(
-            json.dumps(
-                {
-                    "dueForExpiry": expire(
-                        db, s3, bucket, os.getenv("ARCHIVE_APPLY_EXPIRY") == "true"
-                    )
-                }
-            )
-        )
+        limit = int(os.getenv("ARCHIVE_MAX_CHUNKS", "32"))
+        if not 1 <= limit <= 4096:
+            raise ValueError("Invalid archive batch limit")
+        apply = os.getenv("ARCHIVE_APPLY_EXPIRY", "false")
+        if apply not in ("true", "false"):
+            raise ValueError("Invalid expiry mode")
+        due = expire(db, s3, bucket, apply == "true")
+        print(json.dumps({"dueForExpiry": due}))
+        archived = deferred = 0
         chunks = db.execute(
             "SELECT chunk_schema,chunk_name,range_start,range_end FROM timescaledb_information.chunks WHERE hypertable_schema='app' AND hypertable_name='measurements' AND range_end<now()-make_interval(days=>(SELECT online_days FROM app.storage_policy)) ORDER BY range_start"
         ).fetchall()
         for schema, name, start, end in chunks:
+            if archived >= limit:
+                break
             # Lock only the UTC day being exported. Writers to other days stay live.
             if end - start != timedelta(days=1) or start.timestamp() % 86400:
                 raise ValueError("Expected one UTC day per archive chunk")
@@ -126,6 +180,7 @@ def run():
                 (start, end),
             ).fetchone()[0]:
                 db.execute("SELECT pg_advisory_unlock(52811492,%s)", (day,))
+                deferred += 1
                 print(json.dumps({"deferred": "unpublished records", "day": day}))
                 continue
             with tempfile.TemporaryDirectory(prefix="icaan-archive-") as folder:
@@ -187,9 +242,32 @@ def run():
                     Body=json.dumps(manifest).encode(),
                     ContentType="application/json",
                 )
+                receipt = Path(folder) / "manifest.json"
+                s3.download_file(bucket, key + ".manifest.json", str(receipt))
+                if json.loads(receipt.read_bytes()) != manifest:
+                    raise ValueError("Remote manifest mismatch; raw chunk retained")
                 # Refresh exactly the soon-to-be-dropped range before preserving aggregates.
                 db.execute("SELECT app.refresh_summaries(%s,%s)", (start, end))
                 with db.transaction():
+                    # Never discard a chunk if the summaries disagree with the raw counts.
+                    for table in ("hourly", "daily"):
+                        mismatch = db.execute(
+                            sql.SQL("""
+                            WITH raw AS (
+                              SELECT venue_id,count(co2) c,count(temperature) t,count(humidity) h,count(pm25) p
+                              FROM app.measurements WHERE observed_at>=%s AND observed_at<%s AND published GROUP BY venue_id
+                            ), totals AS (
+                              SELECT venue_id,sum(samples) c,sum(temperature_samples) t,sum(humidity_samples) h,sum(pm25_samples) p
+                              FROM app.{} WHERE time>=%s AND time<%s GROUP BY venue_id
+                            ) SELECT EXISTS(SELECT FROM raw r FULL JOIN totals t USING(venue_id)
+                             WHERE (r.c,r.t,r.h,r.p) IS DISTINCT FROM (t.c,t.t,t.h,t.p))
+                            """).format(sql.Identifier(table)),
+                            (start, end, start, end),
+                        ).fetchone()[0]
+                        if mismatch:
+                            raise ValueError(
+                                "Historical counts disagree; raw chunk retained"
+                            )
                     db.execute(
                         "INSERT INTO app.archive_manifests VALUES(%s,%s,%s,%s,now(),%s,%s) ON CONFLICT(chunk_name) DO UPDATE SET verified_at=excluded.verified_at,object_key=excluded.object_key,sha256=excluded.sha256,row_count=excluded.row_count",
                         (name, key, digest, count, start, end),
@@ -201,12 +279,28 @@ def run():
                     if len(dropped) != 1:
                         raise ValueError("Unexpected archive chunk count")
                 db.execute("SELECT pg_advisory_unlock(52811492,%s)", (day,))
+                archived += 1
                 print(
                     json.dumps(
                         {"archived": name, "rows": count, "dropped": len(dropped)}
                     )
                 )
 
+        db.execute(
+            """INSERT INTO app.archive_health VALUES(true,clock_timestamp(),%s,%s,%s)
+          ON CONFLICT(singleton) DO UPDATE SET last_success=excluded.last_success,archived=excluded.archived,
+          deferred=excluded.deferred,due=excluded.due""",
+            (archived, deferred, due),
+        )
+
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "mode", choices=["plan", "check", "run"], default="run", nargs="?"
+    )
+    mode = parser.parse_args().mode
+    if mode == "run":
+        run()
+    else:
+        inspect(mode)

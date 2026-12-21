@@ -1,6 +1,6 @@
 # Database model and invariants
 
-The ordered SQL files in `db/migrations/` are authoritative. This guide covers the foundation and subsequent changes through migration 031. Production migrations require separate approval. `scripts/migrate.sh` targets only the local Compose database and records each transactional migration in `public.schema_migrations`.
+The ordered SQL files in `db/migrations/` are authoritative. This guide covers the foundation and subsequent changes through migration 031. See [WP2 verification](wp2-verification.md) for 032–038 and [operating the archive and venue constraints](wp2-operations.md) for 039–041. Production migrations require separate approval. `scripts/migrate.sh` targets only the local Compose database and records each transactional migration in `public.schema_migrations`.
 
 ## Entity map
 

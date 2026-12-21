@@ -40,7 +40,9 @@ export function useLiveLocation(id: string | undefined, revision: number) {
         if (result.error || !result.data) throw Error();
         const next = result.data;
         setData((previous) =>
-          previous && previous.revision > next.revision ? previous : next,
+          previous && !next.summaryHour && previous.revision > next.revision
+            ? previous
+            : next,
         );
         setError("");
         setHistoryRevision(startedRevision);

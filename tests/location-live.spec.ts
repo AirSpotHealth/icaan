@@ -412,6 +412,28 @@ test("WP2 public place without readings invites a contribution", async ({
   expect(state.historyRequests).toBe(0);
 });
 
+test("expired latest still offers the retained hourly history", async ({
+  page,
+}) => {
+  const { state, open } = await fixture(page);
+  await page.route("**/api/v1/venues/*", (route) =>
+    route.fulfill({
+      json: {
+        ...state.point,
+        co2: undefined,
+        observedAt: undefined,
+        summaryHour: "2026-11-04T01:00:00Z",
+        revision: 0,
+      },
+    }),
+  );
+  const panel = await open();
+  await expect(panel.getByText("Historical summaries only")).toBeVisible();
+  await expect(panel.locator(".history-summary strong")).toHaveText("700 ppm");
+  await expect(panel.getByText("No readings yet")).toHaveCount(0);
+  await expect(panel.locator(".detail-value")).toHaveCount(0);
+});
+
 test("WP2 custom UTC range follows history pages and weights daily averages", async ({
   page,
 }) => {

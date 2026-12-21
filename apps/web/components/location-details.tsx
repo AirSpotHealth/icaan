@@ -93,6 +93,16 @@ export function LocationDetails({
           <p role="status" className="detail-loading">
             Loading readings…
           </p>
+        ) : data?.summaryHour && !data.observedAt ? (
+          <>
+            <p>Historical summaries only</p>
+            <History
+              id={data.id}
+              initialMetric={metric}
+              observedAt={data.summaryHour}
+              revision={historyRevision}
+            />
+          </>
         ) : data && !data.observedAt ? (
           <p className="detail-loading">No readings yet</p>
         ) : data?.observedAt ? (

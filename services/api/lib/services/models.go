@@ -56,7 +56,8 @@ type Point struct {
 	Revision   int64      `json:"revision"`
 }
 type VenueDetail struct {
-	Credit *Credit `json:"credit,omitempty"`
+	SummaryHour *time.Time `json:"summaryHour,omitempty"`
+	Credit      *Credit    `json:"credit,omitempty"`
 	Point
 	Temperature *float64 `json:"temperature,omitempty"`
 	Humidity    *float64 `json:"humidity,omitempty"`
