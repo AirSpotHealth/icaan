@@ -24,21 +24,30 @@ export function AccountForm({
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [profileStatus, setProfileStatus] = useState("");
+  const [profileState, setProfileState] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
   useEffect(() => {
-    if (!hasSession) return;
-    fetch("/api/profile", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.profile) {
-          setUsername(data.profile.username ?? "");
-          setDisplayName(data.profile.displayName ?? "");
-        }
+    if (!hasSession || profileState !== "loading") return;
+    const controller = new AbortController();
+    fetch("/api/profile", { cache: "no-store", signal: controller.signal })
+      .then(async (r) => {
+        if (!r.ok) throw Error("Profile unavailable");
+        const data = await r.json();
+        if (controller.signal.aborted) return;
+        setUsername(data.profile?.username ?? "");
+        setDisplayName(data.profile?.displayName ?? "");
+        setProfileState("ready");
       })
-      .catch(() => {});
-  }, [hasSession]);
+      .catch(() => {
+        if (!controller.signal.aborted) setProfileState("error");
+      });
+    return () => controller.abort();
+  }, [hasSession, profileState]);
+  const canEdit = profileState === "ready" && !busy;
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
-    if (!username.trim()) return;
+    if (!canEdit || !username.trim()) return;
     setBusy(true);
     setProfileStatus("");
     try {
@@ -110,10 +119,25 @@ export function AccountForm({
             </div>
             <form onSubmit={saveProfile} className={profileStyles.profileCard}>
               <p className={profileStyles.profileCardTitle}>Public profile</p>
+              {profileState === "loading" && (
+                <p role="status">Loading profile…</p>
+              )}
+              {profileState === "error" && (
+                <p role="alert">
+                  Couldn’t load your profile.{" "}
+                  <button
+                    type="button"
+                    onClick={() => setProfileState("loading")}
+                  >
+                    Try again
+                  </button>
+                </p>
+              )}
               <div className={profileStyles.fieldsGrid}>
                 <label>
                   Username
                   <input
+                    disabled={!canEdit}
                     type="text"
                     required
                     minLength={2}
@@ -121,17 +145,24 @@ export function AccountForm({
                     pattern="[a-zA-Z0-9._\-]+"
                     placeholder="your_username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                      setProfileStatus("");
+                      setUsername(e.target.value);
+                    }}
                   />
                 </label>
                 <label>
                   Display name (optional)
                   <input
+                    disabled={!canEdit}
                     type="text"
                     maxLength={80}
                     placeholder="Your name"
                     value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
+                    onChange={(e) => {
+                      setProfileStatus("");
+                      setDisplayName(e.target.value);
+                    }}
                   />
                 </label>
               </div>
@@ -139,7 +170,7 @@ export function AccountForm({
                 <button
                   type="submit"
                   className={profileStyles.saveBtn}
-                  disabled={busy}
+                  disabled={!canEdit}
                 >
                   Save profile
                 </button>

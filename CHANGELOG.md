@@ -7,6 +7,8 @@ Run `python3 scripts/demo.py` from a Git clone to try the map, approve a new org
 - Organisation owners can assign an issued key to a new or existing public venue, move sensors and choose manual or automatic publication. Late readings keep their original venue and policy.
 - The Python bridge reads the local AirGradient API and saves unacknowledged events for retry. The existing batch format is unchanged.
 - [Project skills and first contributions](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/independent-trial.md) include three tasks with expected results. Operators have a [reviewer setup guide](https://github.com/AirSpotHealth/icaan/blob/v0.2.0/docs/reviewer.md).
+- Viewers looking at the same part of the public map with the same filters and revisions can share an in-progress update. Each new connection still gets its own snapshot.
+- Profile editing now waits for your saved details to load. If the request fails, you can retry without risking an overwrite.
 - CI includes the offline map and disposable demo. The dense tile test now runs the installed SQL, including missing CO₂, zero humidity and venue categories.
 
 **Upgrade.** Back up and verify recovery first. Apply migration 031 before starting the updated API and web app. No new hosted services or environment variables are required. Existing assignments retain their device policy. Pause uploads during rollout. An older API cannot enforce per-interval publication policies. If rolling back after moves, keep ingestion paused until the matching API is restored or reconcile new data against a verified pre-upgrade backup. Do not drop assignment history.

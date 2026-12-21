@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/coder/websocket"
-	"github.com/coder/websocket/wsjson"
+	"golang.org/x/sync/singleflight"
 	"icaan/api/lib/services"
 	"log/slog"
 	"net/http"
@@ -37,6 +37,7 @@ type Server struct {
 	draining         bool
 	liveConnections  map[*websocket.Conn]context.CancelFunc
 	liveHandlers     sync.WaitGroup
+	liveUpdates      singleflight.Group
 }
 
 func New(s *services.Store, c Config) *Server {
@@ -401,27 +402,31 @@ func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 		signal := s.changed
 		rev := s.revision
 		s.mu.Unlock()
-		if rev != last {
-			snap, err := s.store.Snapshot(ctx, b, filter)
+		if rev > last {
+			frame, err := s.liveFrame(ctx, r.URL.RawQuery, last, rev, func(readCtx context.Context) (liveFrame, error) {
+				snap, err := s.store.Snapshot(readCtx, b, filter)
+				if err != nil {
+					return liveFrame{}, err
+				}
+				kind := "snapshot"
+				points, resync := []services.Point{}, true
+				if last >= 0 {
+					kind = "delta"
+					points, resync = s.store.LiveDelta(readCtx, last, snap)
+				}
+				data, err := json.Marshal(map[string]any{"type": kind, "revision": snap.Revision, "points": points, "count": len(snap.Points), "resync": filter.Active() || resync})
+				return liveFrame{snap.Revision, data}, err
+			})
 			if err != nil {
 				return
 			}
-			kind := "delta"
-			points := []services.Point{}
-			resync := true
-			if last < 0 {
-				kind = "snapshot"
-			} else {
-				points, resync = s.store.LiveDelta(ctx, last, snap)
-			}
-			msg := map[string]any{"type": kind, "revision": snap.Revision, "points": points, "count": len(snap.Points), "resync": filter.Active() || resync}
 			writeCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
-			err = wsjson.Write(writeCtx, c, msg)
+			err = c.Write(writeCtx, websocket.MessageText, frame.data)
 			cancel()
 			if err != nil {
 				return
 			}
-			last = snap.Revision
+			last = frame.revision
 		}
 		select {
 		case <-ctx.Done():

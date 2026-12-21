@@ -292,6 +292,35 @@ test("private photo key, malformed input, duplicate attachment, account ownershi
     expect(owner.status()).toBe(guest ? 404 : 200);
   }
 });
+test("profile edits wait for the saved values, including after a retry", async ({
+  page,
+}) => {
+  await login(page);
+  let resume!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route(
+    "**/api/profile",
+    async (route) => {
+      await pending;
+      await route.fulfill({ status: 503, json: { error: "Unavailable" } });
+    },
+    { times: 1 },
+  );
+  await page.goto("/account");
+  const username = page.getByLabel("Username");
+  await expect(username).toBeDisabled();
+  await expect(page.getByLabel("Display name")).toBeDisabled();
+  await expect(button(page, "Save profile")).toBeDisabled();
+  resume();
+  await expect(button(page, "Try again")).toBeVisible();
+  await expect(username).toBeDisabled();
+  await expect(button(page, "Sign out")).toBeEnabled();
+  await button(page, "Try again").click();
+  await expect(username).toBeEditable();
+});
+
 test("profile save, reload, sign out and private route protection", async ({
   page,
 }) => {
