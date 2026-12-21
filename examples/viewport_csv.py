@@ -9,21 +9,28 @@ from urllib.request import Request, urlopen
 METRICS = {"co2": "co2_ppm", "temperature": "temperature_c", "humidity": "humidity_percent", "pm25": "pm25_ug_m3"}
 
 
-def export(snapshot, metric, stream):
+def export(snapshot, metric, stream, include_revision=False):
     if snapshot["truncated"]:
         raise ValueError("Narrow the viewport before exporting.")
     writer = csv.writer(stream)
-    writer.writerow(["venue_id", "observed_at", METRICS[metric]])
+    header = ["venue_id", "observed_at", METRICS[metric]]
+    if include_revision:
+        header.append("revision")
+    writer.writerow(header)
     for point in snapshot["points"]:
         value = point.get("co2" if metric == "co2" else "value")
         if value is not None:
-            writer.writerow([point["id"], point["observedAt"], value])
+            row = [point["id"], point["observedAt"], value]
+            if include_revision:
+                row.append(point["revision"])
+            writer.writerow(row)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://localhost:8080")
     parser.add_argument("--metric", choices=METRICS, default="co2")
+    parser.add_argument("--include-revision", action="store_true", help="Append each point's revision")
     parser.add_argument("--bounds", nargs=4, type=float, default=[151.19, -33.89, 151.23, -33.85],
                         metavar=("WEST", "SOUTH", "EAST", "NORTH"))
     args = parser.parse_args()
@@ -35,7 +42,7 @@ def main():
     params["metric"] = args.metric
     url = args.origin.rstrip("/") + "/api/v1/map/snapshot?" + urlencode(params)
     with urlopen(Request(url, headers={"User-Agent": "ICAAN-Viewport-CSV/1.0"}), timeout=10) as response:
-        export(json.load(response), args.metric, sys.stdout)
+        export(json.load(response), args.metric, sys.stdout, include_revision=args.include_revision)
 
 
 if __name__ == "__main__":
