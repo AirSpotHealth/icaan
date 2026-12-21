@@ -18,7 +18,14 @@ BEGIN
  WHERE a.id=previous AND a.org_id=b.org_id AND a.status='public' AND b.status='public'
    AND x.observed_at<y.observed_at AND a.address=b.address AND a.place_type=b.place_type
    AND ST_Equals(a.location,b.location) AND app.place_text(a.name)=app.place_text(b.name)
-   AND length(app.place_text(a.name))>=3 AND a.provider_id IS NULL AND b.provider_id IS NULL;
+   AND length(app.place_text(a.name))>=3 AND (
+     (a.provider_id IS NULL AND b.provider_id IS NULL)
+     -- AirSpot's legacy label embeds the display name and rounded point.
+     -- Accept only exact reconstructions, never arbitrary provider IDs.
+     OR (a.provider='airspot' AND b.provider='airspot'
+       AND a.provider_id=concat_ws('|',lower(a.name),round(ST_Y(a.location)::numeric,4),round(ST_X(a.location)::numeric,4))
+       AND b.provider_id=concat_ws('|',lower(b.name),round(ST_Y(b.location)::numeric,4),round(ST_X(b.location)::numeric,4)))
+   );
  IF owner_id IS NULL OR EXISTS(SELECT FROM app.venue_aliases WHERE previous_id IN(previous,destination) OR canonical_id=previous)
     OR EXISTS(SELECT FROM app.assignments WHERE venue_id=previous)
     OR EXISTS(SELECT FROM app.submissions WHERE existing_venue=previous OR published_venue=previous)

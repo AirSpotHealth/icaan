@@ -71,6 +71,17 @@ class VenueIntegrity(unittest.TestCase):
                 "UPDATE app.venues SET address='Other branch' WHERE id=%s", (self.old,)
             )
             self.q(join, (self.old, self.new))
+        self.q(
+            """UPDATE app.venues SET provider='airspot',
+                    provider_id=lower(name)||'|2.0000|1.0000' WHERE id IN (%s,%s)""",
+            (self.old, self.new),
+        )
+        with self.assertRaises(RaiseException), self.db.transaction():
+            self.q(
+                "UPDATE app.venues SET provider_id='different-id' WHERE id=%s",
+                (self.old,),
+            )
+            self.q(join, (self.old, self.new))
         for count in (1, 0):
             self.assertEqual(self.q(join, (self.old, self.new)).fetchone(), (count,))
         for key in (self.old, self.new):
