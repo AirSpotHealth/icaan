@@ -37,8 +37,8 @@ try {
     page.locator("article").filter({ hasText: "Practice network" }),
   ).toHaveCount(0);
   await click("Owner");
-  await page.getByText("Connect a sensor", { exact: true }).click();
-  await click("Generate device key");
+  await page.getByText("Create API key", { exact: true }).click();
+  await click("Generate API key");
   const codes = page.getByRole("status").locator("code");
   const id = await codes.nth(0).innerText();
   const token = await codes.nth(1).innerText();

@@ -1643,89 +1643,6 @@
         ]
       }
     },
-    "/api/v1/organizations/{id}/handoff-keys": {
-      "post": {
-        "summary": "Generate an AES-256-GCM open handoff key (kid) for an approved organization",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Handoff key created (secret returned once)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedHandoffKey"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "default": {
-            "description": "Structured error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Request limit reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds until retry",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 1
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "airspotBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "type": "string",
-                    "maxLength": 120
-                  }
-                },
-                "required": [],
-                "additionalProperties": false
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/organizations/{id}/handoff-keys/{kid}/revoke": {
       "post": {
         "summary": "Revoke an organization handoff key",
@@ -4013,40 +3930,6 @@
           "orgId",
           "label",
           "apiKey",
-          "createdAt"
-        ],
-        "additionalProperties": false
-      },
-      "CreatedHandoffKey": {
-        "type": "object",
-        "properties": {
-          "kid": {
-            "type": "string"
-          },
-          "orgId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "label": {
-            "type": "string"
-          },
-          "algorithm": {
-            "type": "string"
-          },
-          "secret": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "kid",
-          "orgId",
-          "label",
-          "algorithm",
-          "secret",
           "createdAt"
         ],
         "additionalProperties": false

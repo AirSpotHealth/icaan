@@ -63,15 +63,6 @@ type CreatedOrgDevice struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
-type CreatedHandoffKey struct {
-	Kid       string    `json:"kid"`
-	OrgID     string    `json:"orgId"`
-	Label     string    `json:"label"`
-	Algorithm string    `json:"algorithm"`
-	Secret    string    `json:"secret"`
-	CreatedAt time.Time `json:"createdAt"`
-}
-
 type HandoffKeyLookup struct {
 	OrgID       string
 	OrgName     string
@@ -339,45 +330,6 @@ func (s *Store) RevokeOrgDevice(ctx context.Context, subject, orgID, deviceID st
 		return false, err
 	}
 	return changed, tx.Commit(ctx)
-}
-
-func (s *Store) CreateOrgHandoffKey(ctx context.Context, subject, orgID, label string) (CreatedHandoffKey, error) {
-	var out CreatedHandoffKey
-	if !UUID(subject) || !UUID(orgID) {
-		return out, ErrForbidden
-	}
-	label = strings.TrimSpace(label)
-	if len(label) > 120 {
-		return out, errors.New("label too long")
-	}
-	suffix, err := randomB64URL(9)
-	if err != nil {
-		return out, err
-	}
-	kid := "hk_" + suffix
-	secretB64, err := randomB64URL(32)
-	if err != nil {
-		return out, err
-	}
-
-	tx, err := s.Pool.Begin(ctx)
-	if err != nil {
-		return out, err
-	}
-	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, "SELECT set_config('app.subject',$1,true)", subject); err != nil {
-		return out, err
-	}
-	err = tx.QueryRow(ctx, "SELECT kid,org_id,label,algorithm,created_at FROM app.create_org_handoff_key($1,$2,$3,$4)", orgID, kid, label, secretB64).
-		Scan(&out.Kid, &out.OrgID, &out.Label, &out.Algorithm, &out.CreatedAt)
-	if err != nil {
-		if strings.Contains(err.Error(), "42501") {
-			return out, ErrForbidden
-		}
-		return out, err
-	}
-	out.Secret = secretB64
-	return out, tx.Commit(ctx)
 }
 
 func (s *Store) RevokeOrgHandoffKey(ctx context.Context, subject, orgID, kid string) (bool, error) {

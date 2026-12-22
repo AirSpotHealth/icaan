@@ -574,77 +574,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/handoff-keys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate an AES-256-GCM open handoff key (kid) for an approved organization */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        label?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Handoff key created (secret returned once) */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CreatedHandoffKey"];
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Request limit reached */
-                429: {
-                    headers: {
-                        /** @description Seconds until retry */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Structured error */
-                default: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/organizations/{id}/handoff-keys/{kid}/revoke": {
         parameters: {
             query?: never;
@@ -1568,16 +1497,6 @@ export interface components {
             label: string;
             /** @description Returned once. Send as Authorization: Device <apiKey>. */
             apiKey: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CreatedHandoffKey: {
-            kid: string;
-            /** Format: uuid */
-            orgId: string;
-            label: string;
-            algorithm: string;
-            secret: string;
             /** Format: date-time */
             createdAt: string;
         };

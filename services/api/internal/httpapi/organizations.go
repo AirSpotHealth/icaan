@@ -92,33 +92,6 @@ func (s *Server) revokeOrgDevice(w http.ResponseWriter, r *http.Request) {
 	write(w, 200, map[string]bool{"revoked": changed})
 }
 
-func (s *Server) createOrgHandoffKey(w http.ResponseWriter, r *http.Request) {
-	subject, err := s.subject(r)
-	if err != nil {
-		fail(w, 401, "unauthorized", "Sign in to manage handoff keys")
-		return
-	}
-	var body struct {
-		Label string `json:"label"`
-	}
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&body); err != nil {
-		fail(w, 400, "invalid_key", "Provide a valid handoff key label")
-		return
-	}
-	created, err := s.store.CreateOrgHandoffKey(r.Context(), subject, r.PathValue("id"), body.Label)
-	if errors.Is(err, services.ErrForbidden) {
-		fail(w, 403, "forbidden", "Organization owner or editor access required")
-		return
-	}
-	if err != nil {
-		internal(w, err)
-		return
-	}
-	write(w, 201, created)
-}
-
 func (s *Server) revokeOrgHandoffKey(w http.ResponseWriter, r *http.Request) {
 	subject, err := s.subject(r)
 	if err != nil {

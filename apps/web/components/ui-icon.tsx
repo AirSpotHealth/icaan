@@ -5,12 +5,6 @@ const paths = {
   ),
   pulse: <path d="M2 12h5l3-9 4 18 3-9h5" />,
   review: <path d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6" />,
-  phone: (
-    <>
-      <rect x="6" y="2" width="12" height="20" rx="3" />
-      <path d="M11 18h2" />
-    </>
-  ),
   chevron: <path d="m6 9 6 6 6-6" />,
 
   account: (

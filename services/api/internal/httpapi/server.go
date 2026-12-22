@@ -83,7 +83,6 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("POST /api/v1/organizations/{id}/devices/{deviceId}/assignment", s.sensorSetup)
 	m.HandleFunc("POST /api/v1/organizations/{id}/devices", s.createOrgDevice)
 	m.HandleFunc("POST /api/v1/organizations/{id}/devices/{deviceId}/revoke", s.revokeOrgDevice)
-	m.HandleFunc("POST /api/v1/organizations/{id}/handoff-keys", s.createOrgHandoffKey)
 	m.HandleFunc("POST /api/v1/organizations/{id}/handoff-keys/{kid}/revoke", s.revokeOrgHandoffKey)
 	m.HandleFunc("POST /api/v1/handoff/decrypt", s.decryptHandoff)
 	m.HandleFunc("POST /api/v1/submissions/guest", s.guestSubmission)

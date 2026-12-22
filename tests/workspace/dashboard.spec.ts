@@ -36,8 +36,13 @@ test("signed-in organization settings keep integration secrets and forms out of 
   await expect(
     page.getByRole("heading", { name: "Sensor Collective" }),
   ).toBeVisible();
-  await expect(page.getByText("Generate handoff key")).toBeHidden();
-  await expect(page.getByText("Generate device key")).toBeHidden();
+  await expect(
+    page.getByText(/Mobile app integration|Generate handoff key|AES-256/i),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "API connections" }),
+  ).toBeVisible();
+  await expect(page.getByText("Generate API key")).toBeHidden();
   await expect(page.getByText("Organization ID")).toBeHidden();
   const fits = async () =>
     expect(
@@ -47,10 +52,8 @@ test("signed-in organization settings keep integration secrets and forms out of 
     ).toBe(true);
   await fits();
   await page.screenshot({ path: info.outputPath("org.png"), fullPage: true });
-  await page.getByText("Mobile app integration", { exact: true }).click();
-  await expect(page.getByText("Generate handoff key")).toBeVisible();
-  await page.getByText("Connect a sensor", { exact: true }).click();
-  await expect(page.getByText("Generate device key")).toBeVisible();
+  await page.getByText("Create API key", { exact: true }).click();
+  await expect(page.getByText("Generate API key")).toBeVisible();
   await fits();
   for (const route of ["account", "my-readings", "review"]) {
     await page.goto("/" + route);

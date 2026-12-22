@@ -1,4 +1,12 @@
-# Device upload example
+# Device API for sensors and apps
+
+In **Organizations → API connections**, select **Create API key**, label the device and choose **Generate API key**. Store the device ID and one-time secret securely. Have an owner assign the device to its public venue before uploading.
+
+Send readings to `POST /api/v1/measurements/batches` over HTTPS with `Authorization: Device <key>` and the matching `deviceId` in the body. Keep credentials on a trusted device or server. For a mobile app, authenticate the user on your backend and check their access to the device before forwarding readings. Never bundle a shared secret in a mobile build. Use separate devices for different venues.
+
+New encrypted prefill keys are no longer issued. Existing prefill links still work. To withdraw legacy access, open **Organization details** and choose **Revoke access**.
+
+## Upload example
 
 Use the [AirGradient walkthrough](../docs/airgradient.md) to issue a key, assign a venue, read a local monitor and publish the first measurement. A device key alone cannot upload.
 
