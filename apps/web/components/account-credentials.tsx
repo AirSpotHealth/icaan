@@ -5,12 +5,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export function AccountCredentials({
   forOrganization,
   configured,
+  cognito,
+  cognitoError,
   googleEnabled,
   oauthError,
   confirmationExpired = false,
 }: {
   forOrganization?: boolean;
   configured: boolean;
+  cognito?: boolean;
+  cognitoError?: boolean;
   googleEnabled: boolean;
   oauthError: boolean;
   confirmationExpired?: boolean;
@@ -175,6 +179,24 @@ export function AccountCredentials({
               Account access is not connected in this preview yet. You can
               explore the map and prepare a reading.
             </p>
+          )}
+          {cognitoError && (
+            <p className="notice" role="alert">
+              Sign-in was not completed. You can still use your existing login
+              below.
+            </p>
+          )}
+          {cognito && mode === "signin" && (
+            <form
+              method="post"
+              action={
+                "/api/account/cognito" + (forOrganization ? "?org=1" : "")
+              }
+            >
+              <button className="button" disabled={busy}>
+                Sign in with an email code
+              </button>
+            </form>
           )}
           {oauthError && (
             <p className="notice" role="alert">

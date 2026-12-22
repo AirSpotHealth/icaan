@@ -23,13 +23,16 @@ func (s *Server) subject(r *http.Request) (string, error) {
 	origin, key := s.cfg.AuthURL, s.cfg.AuthKey
 	issuer, claimedSubject := "", ""
 	legacy := false
-	if s.cfg.LegacyAuthURL != "" {
+	if s.cfg.LegacyAuthURL != "" || s.cfg.CognitoPool != "" {
 		// Unverified claims select an explicitly trusted origin only. They never
 		// authenticate a request or supply the subject used for authorisation.
 		var err error
 		issuer, claimedSubject, err = identityHint(strings.TrimPrefix(header, "Bearer "))
 		if err != nil {
 			return "", err
+		}
+		if s.cfg.CognitoPool != "" && issuer == cognitoEndpoint+s.cfg.CognitoPool {
+			return s.cognitoSubject(r, strings.TrimPrefix(header, "Bearer "), claimedSubject)
 		}
 		switch issuer {
 		case s.cfg.AuthURL + "/auth/v1":

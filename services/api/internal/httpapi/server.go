@@ -17,6 +17,7 @@ import (
 )
 
 type Config struct {
+	CognitoPool, CognitoClient       string
 	TrustProxy                       bool
 	Origin, AuthURL, AuthKey, GeoKey string
 	MapboxToken                      string

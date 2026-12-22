@@ -1,4 +1,9 @@
 // Retain Edge middleware for the pinned Cloudflare adapter; proxy.ts forces Node.
+import {
+  isCognitoRefresh,
+  refreshCognito,
+  CognitoExpired,
+} from "./lib/services/cognito";
 import { NextRequest, NextResponse } from "next/server";
 import {
   authConfigured,
@@ -39,9 +44,11 @@ export async function middleware(request: NextRequest) {
     if (refresh.length > 3800 || !/^[A-Za-z0-9._~-]+$/.test(refresh))
       throw new IdentityError(400, "refresh_token_not_found");
     const session = parseSession(
-      await authRequest("token?grant_type=refresh_token", {
-        refresh_token: refresh,
-      }),
+      isCognitoRefresh(refresh)
+        ? await refreshCognito(refresh)
+        : await authRequest("token?grant_type=refresh_token", {
+            refresh_token: refresh,
+          }),
     );
     // Forward renewed credentials to this request's server components/handlers.
     request.cookies.set(sessionCookie, session.accessToken);
@@ -63,15 +70,16 @@ export async function middleware(request: NextRequest) {
     return response;
   } catch (error) {
     const revoked =
-      error instanceof IdentityError &&
-      [
-        "refresh_token_not_found",
-        "refresh_token_already_used",
-        "session_not_found",
-        "session_expired",
-        "user_banned",
-        "user_not_found",
-      ].includes(error.code);
+      error instanceof CognitoExpired ||
+      (error instanceof IdentityError &&
+        [
+          "refresh_token_not_found",
+          "refresh_token_already_used",
+          "session_not_found",
+          "session_expired",
+          "user_banned",
+          "user_not_found",
+        ].includes(error.code));
     if (!revoked) {
       // Outages and rate limits must not erase a recoverable session or forward a write.
       if (!request.nextUrl.pathname.startsWith("/api/")) {

@@ -39,3 +39,24 @@ A chart selection uses the app’s local clock and the browser’s time zone at 
 Activation pulls both digests, takes a protected consistent pre-migration dump, applies pending migrations transactionally, starts the services and checks local health. If the first release starts only partially, activation brings the candidate stack down. On later failures it restarts the previous release, waits for Compose health and probes the API again. A failed rollback health check is reported in the SSM command output. A local fault-injection rehearsal exercised successful promotion, partial first start, recovery after a failed candidate health check and failure of the rollback health check. It used temporary directories and command doubles for external services. Schema changes must support the previous binaries during this rollback window. Reverting an incompatible data migration requires a deliberate restore from the pre-migration dump. Keep a separate off-host production backup according to the recovery policy and use the encrypted local copy workflow in the deployment guide to test a restore.
 
 Verify the public HTTPS origin, a public venue, a WebSocket subscription and production identity once the CI/CD release has finished. The initial production deployment requires an actual repository, DNS, database, host, credentials and OIDC trust.
+
+### Cognito migration checks
+
+Keep the existing provider configured during verification. Set
+`ICAAN_COGNITO_CLIENT` on both services, `ICAAN_COGNITO_POOL` on the API and
+`ICAAN_COGNITO_DOMAIN` (HTTPS origin without trailing slash) on the web service.
+Use a public authorization-code client with PKCE, the exact callback
+`WEB_ORIGIN/api/account/cognito/callback` and scopes `openid email aws.cognito.signin.user.admin`.
+Keep self-registration closed during this phase.
+
+Visit `/account?pilot=cognito` in a signed-out browser. Only a verified subject
+with a reviewed issuer and subject link can use this route. Test code delivery,
+login, ownership, reviewer and organization access, renewal and logout with
+each account holder. Verify that unrelated identities cannot access their data.
+Before retiring the previous provider, reconcile any new signups, test Google
+sign-in against the original provider subject, and verify signup and recovery.
+Keep the local account IDs stable. Do not migrate passwords or link by email.
+
+To roll back, remove all three settings and recreate both services. Users
+with pilot sessions can clear site cookies and sign in using the existing
+provider. Retain the identity links for investigation.

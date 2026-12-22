@@ -6,6 +6,8 @@ import profileStyles from "./account-profile.module.css";
 export function AccountForm({
   forOrganization,
   configured,
+  cognito,
+  cognitoError,
   hasSession,
   canReview,
   googleEnabled,
@@ -13,6 +15,8 @@ export function AccountForm({
 }: {
   forOrganization?: boolean;
   configured: boolean;
+  cognito?: boolean;
+  cognitoError?: boolean;
   hasSession: boolean;
   canReview: boolean;
   googleEnabled: boolean;
@@ -205,6 +209,8 @@ export function AccountForm({
           </>
         ) : (
           <AccountCredentials
+            cognito={cognito}
+            cognitoError={cognitoError}
             forOrganization={forOrganization}
             configured={configured}
             googleEnabled={googleEnabled}

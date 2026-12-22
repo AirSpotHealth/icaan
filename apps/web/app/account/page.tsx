@@ -4,10 +4,11 @@ import { SiteHeader } from "@/components/site-header";
 import { AccountForm } from "@/components/account-form";
 import { DashboardShell } from "@/components/dashboard-shell";
 export const metadata = { title: "Your account · ICAAN" };
+import { cognitoSettings } from "@/lib/services/cognito";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; pilot?: string }>;
 }) {
   const params = await searchParams;
   const oauthError = params.error === "google";
@@ -23,6 +24,8 @@ export default async function Page({
     <AccountForm
       forOrganization={forOrganization}
       configured={authConfigured()}
+      cognito={params.pilot === "cognito" && !!cognitoSettings()}
+      cognitoError={params.error === "cognito"}
       googleEnabled={
         authConfigured() && process.env.GOOGLE_AUTH_ENABLED === "true"
       }

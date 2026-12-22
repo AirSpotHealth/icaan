@@ -1,3 +1,4 @@
+import { isCognitoRefresh, revokeCognito } from "./cognito";
 import { cookies } from "next/headers";
 import createClient from "openapi-fetch";
 import type { paths } from "@/lib/api.generated";
@@ -52,6 +53,10 @@ export async function signOutSession() {
   let access = jar.get(sessionCookie)?.value;
   const refresh = jar.get(refreshCookie)?.value;
   try {
+    if (refresh && isCognitoRefresh(refresh)) {
+      await revokeCognito(refresh);
+      return;
+    }
     if (authConfigured()) {
       if (
         refresh &&

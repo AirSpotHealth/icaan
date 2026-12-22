@@ -51,6 +51,7 @@ func run(ctx context.Context) error {
 		}
 	}
 	api := httpapi.New(s, httpapi.Config{
+		CognitoPool: os.Getenv("ICAAN_COGNITO_POOL"), CognitoClient: os.Getenv("ICAAN_COGNITO_CLIENT"),
 		Origin:                 origin,
 		AuthURL:                auth,
 		AuthKey:                os.Getenv("AIRSPOT_AUTH_ANON_KEY"),
