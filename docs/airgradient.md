@@ -7,7 +7,7 @@ Use a computer on the same trusted network as the monitor. It reads the monitor'
 From a Git clone with the [prerequisites](../README.md#local-setup), run `python3 scripts/demo.py`. Wait for the local simulation message and open [the demo](http://127.0.0.1:3380). No hosted sign-in or provider keys are needed. The coloured grid replaces the basemap. The library and monitor values are simulated. The API, database, permissions, chart and CSV export are real application code.
 
 1. Choose **Owner** in the top bar. Register a group called Practice network. Choose **Reviewer** and approve that organisation. Switch back to **Owner**.
-2. Choose **Generate device key**. Save both the device ID and API key privately. The key appears once. Dismiss it with **I have saved this key**. A key labelled **Needs a venue** cannot upload yet.
+2. Open **Connect a sensor**, then choose **Generate device key**. Save both the device ID and API key privately. The key appears once. Dismiss it with **I have saved this key**. A key labelled **Needs a venue** cannot upload yet.
 3. Select **Assign venue**. Name the room Practice room. Use latitude `-33.881` and longitude `151.202` in this demo only. Leave the start time blank and automatic publication unchecked. Select **Save venue**.
 4. In a second terminal at the repository root, run the following in Bash or Zsh. Paste the ID and then the key at the two prompts. The key stays out of shell history.
 
