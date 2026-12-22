@@ -1173,16 +1173,6 @@ th {
   background: #fff;
   gap: 20px;
 }
-.icaan-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 750;
-  letter-spacing: 1px;
-  text-decoration: none;
-  color: var(--ink);
-}
 .brand-caption {
   font-size: 12px;
   font-weight: 400;
@@ -1516,10 +1506,6 @@ th {
   .explore-header {
     padding: 0 16px;
     gap: 12px;
-  }
-  .icaan-brand {
-    font-size: 18px;
-    gap: 7px;
   }
   .brand-caption {
     display: none;

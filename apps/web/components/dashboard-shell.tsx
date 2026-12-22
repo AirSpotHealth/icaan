@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UIIcon } from "./ui-icon";
+import { SiteLogo } from "./site-logo";
 import styles from "./dashboard-shell.module.css";
 
 export function DashboardShell({
@@ -24,10 +25,7 @@ export function DashboardShell({
     <div className={styles.workspace}>
       <header className={styles.bar}>
         <div className={styles.row}>
-          <Link href="/" className={styles.brand} aria-label="ICAAN home">
-            <UIIcon name="breeze" />
-            iCAAN
-          </Link>
+          <SiteLogo />
           <nav aria-label="Main navigation">
             {items.map(({ url, icon, name }) => (
               <Link

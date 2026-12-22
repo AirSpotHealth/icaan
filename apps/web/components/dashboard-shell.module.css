@@ -45,25 +45,14 @@
   justify-content: space-between;
   gap: 20px;
 }
-.row a {
+.row nav a,
+.row .explore {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   text-decoration: none;
   font-weight: 550;
-}
-.row .brand {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -1.15px;
-  color: #103f38;
-}
-.brand svg {
-  color: #087867;
-  width: 30px;
-  height: 30px;
-  stroke-width: 2;
 }
 .row nav {
   display: flex;
@@ -75,7 +64,8 @@
   min-height: 72px;
   position: relative;
 }
-.row a:hover,
+.row nav a:hover,
+.row .explore:hover,
 .row nav a[aria-current] {
   color: #006955;
 }
@@ -176,12 +166,8 @@
 @media (max-width: 850px) {
   .row {
     flex-wrap: wrap;
-    gap: 0;
-    padding-inline: 16px;
-  }
-  .row .brand {
-    min-height: 60px;
-    font-size: 21px;
+    gap: 8px 0;
+    padding: 8px 16px 0;
   }
   .row .explore {
     padding: 7px 12px;

@@ -43,20 +43,6 @@ summary:focus-visible {
   background: white;
   flex-wrap: nowrap;
 }
-.icaan-brand {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  gap: 18px;
-}
-.icaan-brand .brand-purpose {
-  font-size: 12px;
-  font-weight: 450;
-  letter-spacing: 0;
-  color: var(--muted);
-  padding-left: 18px;
-  border-left: 1px solid var(--line);
-}
 .explore-header nav {
   height: 100%;
   flex-wrap: nowrap;
@@ -861,9 +847,6 @@ summary:focus-visible {
     padding: 0 16px;
     gap: 16px;
   }
-  .icaan-brand {
-    font-size: 20px;
-  }
   .workspace {
     padding: 28px 20px 48px;
   }
@@ -874,9 +857,6 @@ summary:focus-visible {
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 20px 18px;
-  }
-  .icaan-brand .brand-purpose {
-    display: none;
   }
   .explore-header nav {
     gap: 4px;

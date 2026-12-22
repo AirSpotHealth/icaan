@@ -1,8 +1,5 @@
 import type { SVGProps } from "react";
 const paths = {
-  breeze: (
-    <path d="M3 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3" />
-  ),
   building: (
     <path d="M3 21h18M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h4v12M8 7h.5m3 0h.5M8 11h.5m3 0h.5M9 21v-5h2v5" />
   ),

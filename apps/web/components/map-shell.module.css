@@ -55,43 +55,6 @@
 .explorer :global(.site-header > *) {
   pointer-events: auto;
 }
-.explorer :global(.icaan-brand) {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-glass);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: var(--shadow-panel);
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  transition:
-    box-shadow 160ms ease,
-    border-color 160ms ease;
-}
-.explorer :global(.icaan-brand:hover) {
-  border-color: rgba(15, 23, 42, 0.15);
-  box-shadow: var(--shadow-elevated);
-}
-.explorer :global(.icaan-brand .brand-purpose) {
-  display: inline-block;
-  border-left: 1px solid rgba(15, 23, 42, 0.12);
-  padding-left: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  white-space: nowrap;
-}
 .explorer :global(.site-header nav) {
   height: 52px;
   gap: 4px;
@@ -1031,17 +994,6 @@
     height: 48px;
     gap: 8px;
   }
-  .explorer :global(.icaan-brand) {
-    height: 48px;
-    padding: 0 12px;
-    font-size: 18px;
-    gap: 8px;
-    border-radius: 12px;
-  }
-  .explorer :global(.icaan-brand .brand-purpose) {
-    font-size: 11px;
-    padding-left: 8px;
-  }
   .explorer :global(.site-header nav) {
     height: 48px;
     padding: 2px;
@@ -1169,12 +1121,6 @@
   }
 }
 @media (max-width: 359px) {
-  .explorer :global(.icaan-brand .brand-purpose) {
-    display: none;
-  }
-  .explorer :global(.icaan-brand) {
-    padding: 0 10px;
-  }
   .explorer :global(.site-header nav a) {
     padding: 0 8px;
   }

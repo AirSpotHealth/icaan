@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UIIcon } from "./ui-icon";
+import { SiteLogo } from "./site-logo";
 import styles from "./site-header.module.css";
 export function SiteHeader({
   workspace = false,
@@ -12,14 +13,7 @@ export function SiteHeader({
     path === "/" || path === "/contribute" || path.startsWith("/map/");
   return (
     <header className={map ? "explore-header site-header" : styles.bar}>
-      <Link
-        className={map ? "icaan-brand" : styles.brand}
-        href="/"
-        aria-label="ICAAN home"
-      >
-        <span>iCAAN</span>
-        {map && <span className="brand-purpose">Air map</span>}
-      </Link>
+      <SiteLogo />
       <nav
         aria-label="Main navigation"
         className={workspace ? styles.workspace : undefined}
