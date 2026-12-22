@@ -43,6 +43,31 @@ const ORG_CATEGORIES = [
 ] as const;
 
 export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
+  const [selected, choose] = useState("");
+  const [tab, change] = useState("Overview");
+  useEffect(() => {
+    function sync() {
+      const params = new URLSearchParams(location.search);
+      choose(params.get("org") || "");
+      change(params.get("tab") || "Overview");
+    }
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function browse(org = "", view = "Overview") {
+    const query = new URLSearchParams({ org, tab: view });
+    history.pushState(
+      null,
+      "",
+      org ? "/organizations?" + query : "/organizations",
+    );
+    choose(org);
+    change(view);
+    setError("");
+    setRevealedSecret(null);
+    setRegistering(false);
+  }
   const [registering, setRegistering] = useState(false);
   const secretPanel = useRef<HTMLElement>(null);
   const notice = useRef<HTMLParagraphElement>(null);
@@ -89,6 +114,13 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
     if (signedIn) void load();
   }, [signedIn]);
 
+  const selection = orgs.find((o) => o.id === selected);
+  const orgList = selection ? [selection] : orgs;
+  const views =
+    selection?.status === "approved" && selection.role !== "viewer"
+      ? ["Overview", "Devices", "API keys", "Settings"]
+      : ["Overview", "Settings"];
+  const view = views.includes(tab) ? tab : "Overview";
   if (!signedIn) {
     return (
       <section className={styles.card}>
@@ -133,7 +165,7 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
       const data = await res.json();
       if (!res.ok)
         throw Error(data.error ?? "Could not register organization.");
-      setRegistering(false);
+      browse();
       setNewOrgName("");
       setNewOrgWebsite("");
       setNewOrgRegion("");
@@ -246,7 +278,7 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => setRevealedSecret(null)}
+              onClick={() => browse(selected, "Devices")}
             >
               I have saved this key
             </button>
@@ -254,7 +286,17 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
         </section>
       )}
 
-      {orgs.length > 0 && (
+      {selection && (
+        <button
+          type="button"
+          className={styles.back}
+          disabled={!!revealedSecret}
+          onClick={() => browse()}
+        >
+          ← All organizations
+        </button>
+      )}
+      {orgs.length > 0 && !selection && (
         <div className={styles.register}>
           <button
             className={styles.secondaryButton}
@@ -370,7 +412,8 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
       {loading && !orgs.length ? (
         <p className={styles.muted}>Loading your organizations…</p>
       ) : (
-        orgs.map((org) => (
+        !registering &&
+        orgList.map((org) => (
           <section key={org.id} className={styles.organization}>
             <div className={styles.identity}>
               <div className={styles.emblem}>
@@ -378,7 +421,18 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
               </div>
               <div className={styles.meta}>
                 <div className={styles.orgName}>
-                  <h2>{org.name}</h2>
+                  <h2>
+                    {selection ? (
+                      org.name
+                    ) : (
+                      <button
+                        className={styles.pick}
+                        onClick={() => browse(org.id)}
+                      >
+                        {org.name}
+                      </button>
+                    )}
+                  </h2>
                   <span data-state={org.status}>
                     {org.status ?? "unavailable"}
                   </span>
@@ -395,8 +449,77 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
                   {org.region && <span>{org.region}</span>}
                 </div>
               </div>
+              {!selection && (
+                <button
+                  className={styles.manage}
+                  onClick={() => browse(org.id)}
+                >
+                  Manage <UIIcon name="arrowRight" />
+                </button>
+              )}
             </div>
+            {selection && (
+              <nav className={styles.views} aria-label="Organization sections">
+                {views.map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={view === label}
+                    disabled={!!revealedSecret}
+                    onClick={() => browse(org.id, label)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+            )}
             <div className={styles.content}>
+              {selection && view === "Overview" && (
+                <div className={styles.overview}>
+                  {org.description && <p>{org.description}</p>}
+                  {views.includes("Devices") && (
+                    <>
+                      <button onClick={() => browse(org.id, "Devices")}>
+                        <UIIcon name="pulse" />
+                        <span>
+                          <strong>Devices</strong>
+                          <small>
+                            {
+                              org.devices.filter((d) => !d.revoked && d.venueId)
+                                .length
+                            }{" "}
+                            assigned ·{" "}
+                            {
+                              org.devices.filter(
+                                (d) => !d.revoked && !d.venueId,
+                              ).length
+                            }{" "}
+                            need a venue
+                          </small>
+                        </span>
+                        <UIIcon name="arrowRight" />
+                      </button>
+                      <button onClick={() => browse(org.id, "API keys")}>
+                        <UIIcon name="shield" />
+                        <span>
+                          <strong>API keys</strong>
+                          <small>
+                            {org.devices.filter((d) => !d.revoked).length}{" "}
+                            active ·{" "}
+                            {org.devices.filter((d) => d.revoked).length}{" "}
+                            revoked
+                          </small>
+                        </span>
+                        <UIIcon name="arrowRight" />
+                      </button>
+                    </>
+                  )}
+                  {!views.includes("Devices") && org.status === "approved" && (
+                    <p>
+                      Viewer access. Contact an owner to manage connections.
+                    </p>
+                  )}
+                </div>
+              )}
               {org.status === "pending" && (
                 <p style={{ margin: 0, fontSize: 13, color: "#92400e" }}>
                   Pending reviewer approval. You can connect devices once
@@ -409,137 +532,169 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
                   {org.reviewNote ? `: ${org.reviewNote}` : "."}
                 </p>
               )}
-              {org.status === "approved" && org.role !== "viewer" && (
+              {selection && (view === "Devices" || view === "API keys") && (
                 <div className={styles.devices}>
-                  <div className={styles.deviceTitle}>
-                    <div>
-                      <h3>API connections</h3>
-                      <p className={styles.muted}>
-                        Send readings from a sensor or an app backend.
-                      </p>
-                    </div>
-                    <a
-                      href="https://github.com/AirSpotHealth/icaan/blob/main/examples/README.md"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      API guide ↗
-                    </a>
-                  </div>
-                  <details className={styles.connect}>
-                    <summary>
-                      <UIIcon name="plus" />
-                      Create API key
-                    </summary>
-                    <p className={styles.muted}>
-                      Use one key per device. An owner must assign a venue
-                      before uploads can start. Keep the key on the device or
-                      your server. Never include it in a distributed app.
-                    </p>
-                    <div className={styles.inlineRow}>
-                      <input
-                        type="text"
-                        className={styles.input}
-                        maxLength={120}
-                        aria-label="Device label"
-                        placeholder="Device label, e.g. Lobby monitor"
-                        value={deviceLabels[org.id] ?? ""}
-                        onChange={(e) =>
-                          setDeviceLabels((prev) => ({
-                            ...prev,
-                            [org.id]: e.target.value,
-                          }))
-                        }
-                      />
+                  {view === "Devices" ? (
+                    <div className={styles.deviceTitle}>
+                      <div>
+                        <h3>Devices</h3>
+                        <p className={styles.muted}>
+                          Each device needs an API key and a venue.
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        className={styles.primaryButton}
-                        disabled={busy}
-                        onClick={() => createDeviceKey(org)}
+                        className={styles.secondaryButton}
+                        onClick={() => browse(org.id, "API keys")}
                       >
-                        Generate API key
+                        Manage API keys
                       </button>
                     </div>
-                  </details>
+                  ) : (
+                    <>
+                      <div className={styles.deviceTitle}>
+                        <div>
+                          <h3>API connections</h3>
+                          <p className={styles.muted}>
+                            Send readings from a sensor or an app backend.
+                          </p>
+                        </div>
+                        <a
+                          href="https://github.com/AirSpotHealth/icaan/blob/main/examples/README.md"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          API guide ↗
+                        </a>
+                      </div>
+                      <details className={styles.connect}>
+                        <summary>
+                          <UIIcon name="plus" />
+                          Create API key
+                        </summary>
+                        <p className={styles.muted}>
+                          Use one key per device. An owner must assign a venue
+                          before uploads can start. Keep the key on the device
+                          or your server. Never include it in a distributed app.
+                        </p>
+                        <div className={styles.inlineRow}>
+                          <input
+                            type="text"
+                            className={styles.input}
+                            maxLength={120}
+                            aria-label="Device label"
+                            placeholder="Device label, e.g. Lobby monitor"
+                            value={deviceLabels[org.id] ?? ""}
+                            onChange={(e) =>
+                              setDeviceLabels((prev) => ({
+                                ...prev,
+                                [org.id]: e.target.value,
+                              }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            className={styles.primaryButton}
+                            disabled={busy}
+                            onClick={() => createDeviceKey(org)}
+                          >
+                            Generate API key
+                          </button>
+                        </div>
+                      </details>
+                    </>
+                  )}
+                  {view === "Devices" &&
+                    !org.devices.some((d) => !d.revoked) && (
+                      <p className={styles.muted}>
+                        Create an API key to connect your first device.
+                      </p>
+                    )}
                   {org.devices.length > 0 && (
                     <ul className={styles.keyList}>
-                      {org.devices.map((d) => (
-                        <li key={d.id}>
-                          <span>
-                            <strong>{d.label || "Unnamed device"}</strong> —{" "}
-                            {d.revoked
-                              ? "Revoked"
-                              : d.venueId
-                                ? d.venueName +
-                                  (d.autoPublish
-                                    ? " · Automatic publication"
-                                    : " · Owner review")
-                                : "Needs a venue"}
-                          </span>
-                          {!d.revoked && (
-                            <details>
-                              <summary>Device ID</summary>
-                              <code>{d.id}</code>
-                            </details>
-                          )}
-                          {!d.revoked && org.role === "owner" && (
-                            <SensorSetup
-                              org={org.id}
-                              device={d}
-                              reload={load}
-                            />
-                          )}
-                          {!d.revoked && (
-                            <button
-                              type="button"
-                              className={styles.dangerButton}
-                              disabled={busy}
-                              onClick={() => revokeDevice(org.id, d.id)}
-                            >
-                              Revoke
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-              <details className={styles.integration}>
-                <summary>
-                  <UIIcon name="building" />
-                  <span>Organization details</span>
-                  <UIIcon name="chevron" />
-                </summary>
-                <p className={styles.muted}>Organization ID</p>
-                <code>{org.id}</code>
-                {org.website && <p>{org.website}</p>}
-                {org.description && <p>{org.description}</p>}
-                {org.status === "approved" &&
-                  org.role !== "viewer" &&
-                  org.handoffKeys?.some((k) => !k.revoked) && (
-                    <>
-                      <p>Legacy app access</p>
-                      <ul className={styles.keyList}>
-                        {org.handoffKeys
-                          .filter((k) => !k.revoked)
-                          .map((k) => (
-                            <li key={k.kid}>
-                              <span>{k.label || k.kid}</span>
+                      {org.devices
+                        .filter((d) => view === "API keys" || !d.revoked)
+                        .map((d) => (
+                          <li key={d.id}>
+                            <span>
+                              <strong>{d.label || "Unnamed device"}</strong> —{" "}
+                              {d.revoked
+                                ? "Revoked"
+                                : d.venueId
+                                  ? d.venueName +
+                                    (d.autoPublish
+                                      ? " · Automatic publication"
+                                      : " · Owner review")
+                                  : "Needs a venue"}
+                            </span>
+                            {!d.revoked && (
+                              <details>
+                                <summary>Device ID</summary>
+                                <code>{d.id}</code>
+                              </details>
+                            )}
+                            {view === "Devices" &&
+                              !d.revoked &&
+                              org.role === "owner" && (
+                                <SensorSetup
+                                  org={org.id}
+                                  device={d}
+                                  reload={load}
+                                />
+                              )}
+                            {view === "API keys" && !d.revoked && (
                               <button
                                 type="button"
                                 className={styles.dangerButton}
                                 disabled={busy}
-                                onClick={() => revokeHandoffKey(org.id, k.kid)}
+                                onClick={() => revokeDevice(org.id, d.id)}
                               >
-                                Revoke access
+                                Revoke
                               </button>
-                            </li>
-                          ))}
-                      </ul>
-                    </>
+                            )}
+                          </li>
+                        ))}
+                    </ul>
                   )}
-              </details>
+                </div>
+              )}
+              {selection && view === "Settings" && (
+                <div className={styles.integration}>
+                  <h3>Organization details</h3>
+                  <p>Membership · {org.role}</p>
+                  {org.contactEmail && <p>{org.contactEmail}</p>}
+                  <p className={styles.muted}>Organization ID</p>
+                  <code>{org.id}</code>
+                  {org.website && <p>{org.website}</p>}
+                  {org.description && <p>{org.description}</p>}
+                  {org.status === "approved" &&
+                    org.role !== "viewer" &&
+                    org.handoffKeys?.some((k) => !k.revoked) && (
+                      <>
+                        <p>Legacy app access</p>
+                        <ul className={styles.keyList}>
+                          {org.handoffKeys
+                            .filter((k) => !k.revoked)
+                            .map((k) => (
+                              <li key={k.kid}>
+                                <span>{k.label || k.kid}</span>
+                                <button
+                                  type="button"
+                                  className={styles.dangerButton}
+                                  disabled={busy}
+                                  onClick={() =>
+                                    revokeHandoffKey(org.id, k.kid)
+                                  }
+                                >
+                                  Revoke access
+                                </button>
+                              </li>
+                            ))}
+                        </ul>
+                      </>
+                    )}
+                </div>
+              )}
             </div>
           </section>
         ))

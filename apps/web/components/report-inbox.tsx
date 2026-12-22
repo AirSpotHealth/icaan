@@ -47,7 +47,19 @@ export function ReportInbox() {
         </button>
       </p>
     );
-  if (!rows.length) return null;
+  if (!rows.length)
+    return (
+      <div className="review-empty">
+        <h2>No open reports</h2>
+        <button
+          disabled={busy}
+          className="text-button"
+          onClick={() => void load()}
+        >
+          Refresh reports
+        </button>
+      </div>
+    );
   return (
     <details className={styles.queue}>
       <summary>

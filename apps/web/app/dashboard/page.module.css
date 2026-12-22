@@ -1,102 +1,227 @@
-.add {
-  display: inline-flex;
-  justify-content: center;
+.actions,
+.panels header,
+.updates header,
+.attention,
+.panels li a,
+.updates > a,
+.actions button,
+.panels header a {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  white-space: nowrap;
+  gap: 10px;
+}
+.actions button {
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 9px;
+}
+.actions button[aria-expanded="true"] {
+  background: var(--tint);
+}
+.stats,
+.updates,
+.panels section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 16px 0;
+}
+.stats a {
+  padding: 6px clamp(14px, 2vw, 26px);
+  color: var(--ink);
+  text-decoration: none;
+}
+.stats a + a {
+  border-left: 1px solid var(--line);
+}
+.stats strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 590;
+  letter-spacing: -0.04em;
+  margin-top: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.stats small,
+.caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stats a:hover small {
+  text-decoration: underline;
+}
+.stats a:not(:first-child) small:before,
+.panels i {
+  display: inline-block;
+  content: "";
+  height: 7px;
+  width: 7px;
+  flex: none;
+  background: #81929c;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.stats a[data-state="published"] small:before,
+.panels i[data-state="published"] {
+  background: #20a580;
+}
+.stats a[data-state="rejected"] small:before,
+.panels i[data-state="rejected"] {
+  background: #ce8033;
+}
+.attention {
+  margin-top: 16px;
+  border: 1px solid #f1dec1;
+  border-radius: 10px;
+  background: #fff8ed;
+  padding: 13px 18px;
+  color: #805019;
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 570;
+}
+.attention span {
+  margin-right: auto;
+  font-weight: 470;
 }
 .panels {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
   align-items: start;
   gap: 20px;
+  margin-top: 22px;
 }
-.panels section {
-  background: white;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  border-radius: 16px;
-  padding: 0 22px;
+.panels section,
+.updates {
+  padding: 0 20px;
+}
+.updates {
+  margin-bottom: 18px;
 }
 .panels header,
-.panels li {
-  display: flex;
-  align-items: center;
+.updates header {
   justify-content: space-between;
-  gap: 10px;
+  min-height: 60px;
   flex-wrap: wrap;
-  padding: 17px 0;
 }
-.panels h2 {
-  font-size: 17px;
-  font-weight: 620;
-  letter-spacing: -0.025em;
+.panels h2,
+.updates h2 {
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: -0.02em;
   margin: 0;
 }
-.panels a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.panels a,
+.updates a {
+  font-size: 13px;
+  font-weight: 560;
   color: var(--green);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  min-height: 32px;
 }
-.panels a:hover {
+.panels a:hover,
+.updates a:hover {
+  color: var(--green);
   text-decoration: underline;
 }
 .panels ul {
-  margin: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
 }
-.panels li,
-.panels p {
+.panels li a,
+.updates > a,
+.panels p,
+.updates p {
   border-top: 1px solid var(--line);
+  padding: 15px 0;
+  margin: 0;
+  color: var(--ink);
   font-size: 14px;
 }
-.panels small,
-.panels p {
-  color: var(--muted);
-  line-height: 1.6;
+.panels li a > div {
+  flex: 1;
+  min-width: 0;
 }
-.panels p {
-  margin: 0;
-  padding: 20px 0;
+.panels strong {
+  font-weight: 580;
 }
-.panels small {
-  display: block;
-  margin-top: 4px;
+.panels li b {
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  background: var(--tint);
+  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+}
+.panels li span {
   font-size: 13px;
 }
-.panels small::first-letter {
-  text-transform: uppercase;
-}
-.panels span {
+.panels time,
+.panels li div > small,
+.updates > a small {
+  color: var(--muted);
   font-size: 12px;
-  font-weight: 550;
-  padding: 4px 9px;
-  background: #fff4d9;
-  color: #775416;
-  border-radius: 16px;
+  font-weight: 430;
+  display: block;
+  margin-top: 5px;
   text-transform: capitalize;
 }
-.panels span:is([data-status="published"], [data-status="approved"]) {
-  background: #e5f4ef;
-  color: #086252;
+.panels time span,
+.panels time small {
+  font-size: 12px;
 }
-.panels span[data-status="rejected"] {
-  background: #fff0ea;
-  color: #983e27;
+.updates > a {
+  justify-content: space-between;
 }
-@media (max-width: 1040px) {
+@container (max-width:760px) {
   .panels {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
+  }
+  .stats a {
+    padding-inline: 12px;
+  }
+  .stats small {
+    font-size: 12px;
   }
 }
-@media (max-width: 560px) {
+@container (max-width:580px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+  .stats a {
+    padding: 16px;
+  }
+  .stats a:nth-child(3) {
+    border: 0;
+  }
+  .stats a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .stats strong {
+    font-size: 25px;
+  }
+  .attention {
+    padding: 12px;
+  }
+  .attention > svg:first-child {
+    display: none;
+  }
   .panels section {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+  .panels header a svg {
+    display: none;
   }
 }

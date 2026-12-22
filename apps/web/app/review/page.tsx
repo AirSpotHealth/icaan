@@ -1,8 +1,8 @@
 import { SiteHeader } from "@/components/site-header";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ReviewQueue } from "@/components/review-queue";
-import { ReportInbox } from "@/components/report-inbox";
-import { OrgReviewPanel } from "@/components/org-review-panel";
+import { ReviewInbox } from "@/components/review-inbox";
+
 import { accountAPI } from "@/lib/services/session";
 export const metadata = { title: "Review readings · ICAAN" };
 export default async function Page() {
@@ -32,7 +32,6 @@ export default async function Page() {
       <div className="workspace-title">
         <div>
           <h1>Review readings</h1>
-          <p>Check reported readings, submissions and organization applications.</p>
         </div>
       </div>
       {problem ? (
@@ -42,9 +41,9 @@ export default async function Page() {
         </section>
       ) : (
         <>
-          <ReportInbox />
-          <ReviewQueue initial={rows} initialNextCursor={nextCursor} />
-          <OrgReviewPanel />
+          <ReviewInbox>
+            <ReviewQueue initial={rows} initialNextCursor={nextCursor} />
+          </ReviewInbox>
         </>
       )}
     </main>

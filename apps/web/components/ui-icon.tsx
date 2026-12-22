@@ -1,5 +1,20 @@
 import type { SVGProps } from "react";
 const paths = {
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="m10 3 4 0 1 2 2 1 2-.2 2 3-1.5 2v2l1.5 2-2 3-2-.2-2 1-1 2h-4l-1-2-2-1-2 .2-2-3 1.5-2v-2L3 9l2-3 2 .2 2-1z" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </>
+  ),
+  shield: <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5z M9 12l2 2 4-5" />,
+  bell: <path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4z M10 20q2 2 4 0" />,
+
   dashboard: <path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z" />,
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
 

@@ -28,6 +28,7 @@ try {
   await click("Submit organization application");
   await expect(page.getByText(/Pending reviewer approval/)).toBeVisible();
   await click("Reviewer");
+  await page.getByRole("button", { name: "Applications", exact: true }).click();
   await page
     .locator("article")
     .filter({ hasText: "Practice network" })
@@ -37,6 +38,11 @@ try {
     page.locator("article").filter({ hasText: "Practice network" }),
   ).toHaveCount(0);
   await click("Owner");
+  await page
+    .getByRole("button", { name: "Manage", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "API keys", exact: true }).click();
   await page.getByText("Create API key", { exact: true }).click();
   await click("Generate API key");
   const codes = page.getByRole("status").locator("code");

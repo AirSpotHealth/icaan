@@ -1,6 +1,7 @@
 "use client";
-import { UIIcon } from "./ui-icon";
-import Link from "next/link";
+import { useWorkspace, initials } from "./workspace-options";
+import { type Identity, SettingsPanel, sections } from "./account-settings";
+
 import { useEffect, useState } from "react";
 import { AccountCredentials } from "./account-credentials";
 import profileStyles from "./account-profile.module.css";
@@ -23,6 +24,13 @@ export function AccountForm({
   googleEnabled: boolean;
   oauthError: boolean;
 }) {
+  const { setName, prefs, update } = useWorkspace();
+  const [identity, setIdentity] = useState<Identity>();
+  const [section, select] = useState<string>("Profile");
+  useEffect(() => {
+    const label = new URLSearchParams(location.search).get("section");
+    if (label && sections.some((x) => x === label)) select(label);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmationExpired, setConfirmationExpired] = useState(false);
@@ -40,6 +48,8 @@ export function AccountForm({
         if (!r.ok) throw Error("Profile unavailable");
         const data = await r.json();
         if (controller.signal.aborted) return;
+        setIdentity(data.identity);
+        setName(data.profile?.displayName || data.profile?.username || "");
         setUsername(data.profile?.username ?? "");
         setDisplayName(data.profile?.displayName ?? "");
         setProfileState("ready");
@@ -48,7 +58,7 @@ export function AccountForm({
         if (!controller.signal.aborted) setProfileState("error");
       });
     return () => controller.abort();
-  }, [hasSession, profileState]);
+  }, [hasSession, profileState, setName]);
   const canEdit = profileState === "ready" && !busy;
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -66,6 +76,7 @@ export function AccountForm({
       });
       const data = await r.json();
       if (!r.ok) throw Error(data.error ?? "Could not save username.");
+      setName(displayName.trim() || username.trim());
       setProfileStatus("Profile saved.");
     } catch (err) {
       setProfileStatus(
@@ -107,99 +118,140 @@ export function AccountForm({
       <section className="form-card account-surface">
         {hasSession ? (
           <>
-            <div className={profileStyles.header}>
-              <div aria-hidden="true" className={profileStyles.avatar}>
-                {(displayName.trim() || username.trim() || "")
-                  .slice(0, 1)
-                  .toUpperCase() || (
-                  <UIIcon name="account" width={25} height={25} />
-                )}
-              </div>
-              <div>
-                <h1>{displayName.trim() || "Your account"}</h1>
-                <p>
-                  {username.trim()
-                    ? "@" + username.trim()
-                    : canReview
-                      ? "Reviewer"
-                      : "Contributor"}
-                </p>
-              </div>
-              <Link href="/contribute" className={profileStyles.primaryLinkBtn}>
-                Add a reading
-              </Link>
-            </div>
-            <form onSubmit={saveProfile} className={profileStyles.profileCard}>
-              <p className={profileStyles.profileCardTitle}>Public profile</p>
-              {profileState === "loading" && (
-                <p role="status">Loading profile…</p>
-              )}
-              {profileState === "error" && (
-                <p role="alert">
-                  Couldn’t load your profile.{" "}
-                  <button
-                    type="button"
-                    onClick={() => setProfileState("loading")}
-                  >
-                    Try again
-                  </button>
-                </p>
-              )}
-              <div className={profileStyles.fieldsGrid}>
-                <label>
-                  Username
-                  <input
-                    disabled={!canEdit}
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={40}
-                    pattern="[a-zA-Z0-9._\-]+"
-                    placeholder="your_username"
-                    value={username}
-                    onChange={(e) => {
-                      setProfileStatus("");
-                      setUsername(e.target.value);
-                    }}
-                  />
-                </label>
-                <label>
-                  Display name (optional)
-                  <input
-                    disabled={!canEdit}
-                    type="text"
-                    maxLength={80}
-                    placeholder="Your name"
-                    value={displayName}
-                    onChange={(e) => {
-                      setProfileStatus("");
-                      setDisplayName(e.target.value);
-                    }}
-                  />
-                </label>
-              </div>
-              <div className={profileStyles.actionsRow}>
+            <header className={profileStyles.title}>
+              <h1>Settings</h1>
+              {identity?.preview && <small>Local preview · test data</small>}
+            </header>
+            <nav aria-label="Settings sections" className={profileStyles.tabs}>
+              {sections.map((label) => (
                 <button
-                  type="submit"
-                  className={profileStyles.saveBtn}
-                  disabled={!canEdit}
+                  key={label}
+                  aria-pressed={section === label}
+                  onClick={() => select(label)}
                 >
-                  Save profile
+                  {label}
                 </button>
-                {profileStatus && (
-                  <p
-                    role="status"
-                    className={
-                      profileStatus === "Profile saved."
-                        ? profileStyles.statusOk
-                        : profileStyles.statusErr
-                    }
+              ))}
+            </nav>
+            {section === "Profile" ? (
+              <form
+                onSubmit={saveProfile}
+                className={profileStyles.profileCard}
+              >
+                <div className={profileStyles.header}>
+                  <div className={profileStyles.avatar}>
+                    {initials(displayName || username)}
+                  </div>
+                  <div>
+                    <h2 className={profileStyles.profileCardTitle}>
+                      {displayName.trim() || "Your account"}
+                    </h2>
+                    <p>
+                      {canReview ? "Reviewer" : "Contributor"}
+                      {username && " · @" + username}
+                    </p>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Avatar color"
+                    className={profileStyles.swatches}
                   >
-                    {profileStatus}
+                    {["Mint", "Sky", "Orchid"].map((color) => (
+                      <button
+                        key={color}
+                        aria-label={color}
+                        title={color}
+                        aria-pressed={prefs.accent === color}
+                        type="button"
+                        onClick={() => update({ accent: color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+                {profileState === "loading" && (
+                  <p role="status">Loading profile…</p>
+                )}
+                {profileState === "error" && (
+                  <p role="alert">
+                    Couldn’t load your profile.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setProfileState("loading")}
+                    >
+                      Try again
+                    </button>
                   </p>
                 )}
-              </div>
-            </form>
+                <div className={profileStyles.fieldsGrid}>
+                  <label>
+                    Username
+                    <input
+                      disabled={!canEdit}
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={40}
+                      pattern="[a-zA-Z0-9._\-]+"
+                      placeholder="your_username"
+                      value={username}
+                      onChange={(e) => {
+                        setProfileStatus("");
+                        setUsername(e.target.value);
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Display name (optional)
+                    <input
+                      disabled={!canEdit}
+                      type="text"
+                      maxLength={80}
+                      placeholder="Your name"
+                      value={displayName}
+                      onChange={(e) => {
+                        setProfileStatus("");
+                        setDisplayName(e.target.value);
+                      }}
+                    />
+                  </label>
+                </div>
+                {identity?.email && (
+                  <label>
+                    Sign-in email
+                    <input type="email" value={identity.email} readOnly />
+                  </label>
+                )}
+                <div className={profileStyles.actionsRow}>
+                  <button
+                    type="submit"
+                    className={profileStyles.saveBtn}
+                    disabled={!canEdit}
+                  >
+                    Save profile
+                  </button>
+                  {profileStatus && (
+                    <p
+                      role="status"
+                      className={
+                        profileStatus === "Profile saved."
+                          ? profileStyles.statusOk
+                          : profileStyles.statusErr
+                      }
+                    >
+                      {profileStatus}
+                    </p>
+                  )}
+                </div>
+              </form>
+            ) : (
+              <SettingsPanel
+                cognito={cognito}
+                key={section}
+                section={section}
+                identity={identity}
+                setIdentity={setIdentity}
+              />
+            )}
             <div className={profileStyles.footer}>
               <button
                 className={`account-signout ${profileStyles.signoutBtn}`}

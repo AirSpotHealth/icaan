@@ -1,5 +1,9 @@
 // Only the participation suite connects to an isolated loopback Go test server.
 const api = process.env.ICAAN_BROWSER_API;
+const preview =
+  !api && process.env.ICAAN_WORKSPACE_PREVIEW === "1"
+    ? await import("./preview.mjs")
+    : null;
 if (api && !/^http:\/\/127\.0\.0\.1:\d+$/.test(api))
   throw Error("Local API required");
 let registered = false,
@@ -321,6 +325,8 @@ const server = createServer(async (req, res) => {
           }
         : {}),
     }));
+    preview?.decorate(ownRows);
+    preview?.decorate(rows);
     if (settings.correction && ownRows[1]) {
       Object.assign(ownRows[1], {
         observedAt: "2026-11-04T02:00:37.123456Z",
@@ -396,6 +402,7 @@ const server = createServer(async (req, res) => {
     return reply(req.headers.authorization ? 403 : 401, {
       error: { message: "Reviewer access required" },
     });
+  if (preview && (await preview.handle(req, reply))) return;
   if (
     req.url ===
       "/api/v1/measurements/00000000-0000-4000-8000-000000000001/approval" &&
@@ -458,15 +465,17 @@ const server = createServer(async (req, res) => {
     return reply(200, ownRows.slice(start, start + limit));
   }
   if (req.url === "/api/v1/organizations" && req.method === "GET")
-    return reply(200, [{
-      id: "00000000-0000-4000-8000-000000000123",
-      name: "Sensor Collective",
-      status: "approved",
-      role: "owner",
-      category: "community",
-      devices: [],
-      handoffKeys: [],
-    }]);
+    return reply(200, [
+      {
+        id: "00000000-0000-4000-8000-000000000123",
+        name: "Sensor Collective",
+        status: "approved",
+        role: "owner",
+        category: "community",
+        devices: [],
+        handoffKeys: [],
+      },
+    ]);
   if (req.url === "/api/v1/account" && req.method === "GET") {
     accountReads++;
     if (accountUnavailable)
@@ -526,9 +535,15 @@ const child = spawn(process.execPath, [resolve(web, "server.js")], {
     PATH: process.env.PATH,
     NODE_ENV: "production",
     HOSTNAME: "127.0.0.1",
-    PORT: "3300",
+    PORT: preview ? "3303" : "3300",
     TRUST_PROXY: "true",
     API_INTERNAL_URL: api || base,
+    ...(api === "http://127.0.0.1:3315"
+      ? {
+          ICAAN_FIXTURE_NOTICE:
+            "Local test account · No emails are sent. Use code 654321 and a disposable password.",
+        }
+      : {}),
     WEB_ORIGIN: "http://127.0.0.1:3300",
     ICAAN_FIXTURE_URL: "https://127.0.0.1:3302",
     ICAAN_FIXTURE_KEY: "isolated-fixture-key",
@@ -537,8 +552,20 @@ const child = spawn(process.execPath, [resolve(web, "server.js")], {
     NODE_EXTRA_CA_CERTS: cert,
   },
 });
+const proxy = preview?.startPreview(() => {
+  rows = [];
+  ownRows = [];
+  submittedReadings = [];
+  decisions = [];
+});
+if (preview)
+  await fetch(base + "/test/reset", {
+    method: "POST",
+    body: JSON.stringify({ readings: 12, count: 4 }),
+  });
 function stop() {
   child.kill("SIGTERM");
+  proxy?.close();
   server.close();
   identity.close();
   setTimeout(() => {
@@ -549,6 +576,7 @@ function stop() {
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 child.on("exit", (code) => {
+  proxy?.close();
   server.close();
   identity.close();
   rmSync(tlsDir, { recursive: true, force: true });

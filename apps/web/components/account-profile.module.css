@@ -1,218 +1,242 @@
-.header {
+.title,
+.header,
+.actionsRow,
+.footer,
+.profileCard .setting {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
-}
-
-.header p {
-  margin: 6px 0 0;
-  color: #526773;
-}
-.header > div {
-  min-width: 0;
-}
-.primaryLinkBtn {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  background: #0f172a;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 140ms ease;
+  gap: 14px;
 }
-
-.primaryLinkBtn:hover {
-  background: #0f766e;
+.title,
+.profileCard .setting {
+  justify-content: space-between;
 }
-
+.title small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  border-bottom: 1px solid var(--line);
+  margin: 16px 0 22px;
+}
+.tabs button {
+  display: block;
+  min-height: 42px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 510;
+}
+.tabs button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--green);
+  color: var(--green);
+}
 .profileCard {
   display: grid;
-  gap: 14px;
-  padding: 20px 22px;
-  margin-bottom: 20px;
-  border: 1px solid #e2e8f0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--ink);
 }
-
-.profileCardTitle {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #475569;
-}
-
-.fieldsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-}
-
-.profileCard label {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
+.profileCard :is(p, h2, h3) {
   margin: 0;
 }
-
-.profileCard input {
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 16px;
-  font-weight: 400;
-  margin: 0;
-  transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+.profileCard h2.profileCardTitle {
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
 }
-
-.profileCard input:focus {
-  outline: none;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+.profileCard h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
 }
-
-.actionsRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.saveBtn {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #0f172a;
-  color: #ffffff;
+.profileCard p,
+.profileCard small {
   font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 140ms ease;
-}
-
-.saveBtn:hover:not(:disabled) {
-  background: #0f766e;
-}
-
-.saveBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.statusOk {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #047857;
-}
-
-.statusErr {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: #b91c1c;
-}
-
-.footer {
-  padding-top: 14px;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.signoutBtn {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.signoutBtn:hover:not(:disabled) {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
+  line-height: 1.6;
+  color: var(--muted);
 }
 .header {
-  gap: 16px;
-  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
-.header > div {
-  flex: 1;
-}
-.header .avatar {
-  flex: none;
+.avatar {
+  width: 54px;
+  height: 54px;
   display: grid;
   place-items: center;
-  background: #d6f2e7;
-  color: #126454;
-  width: 64px;
-  height: 64px;
   border-radius: 50%;
+  background: var(--avatar);
+  color: var(--avatarInk);
+  font-size: 19px;
   font-weight: 650;
-  font-size: 26px;
 }
-.header .primaryLinkBtn,
-.profileCard .saveBtn {
-  background: var(--green);
-  border-radius: 11px;
+.swatches {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
 }
-.profileCard {
-  padding: clamp(20px, 4vw, 34px);
-  border-radius: 20px;
-  border-color: var(--line);
-  box-shadow: var(--shadow);
-  gap: 22px;
+.swatches button {
+  width: 32px;
+  height: 32px;
+  border: 5px solid var(--paper);
+  border-radius: 50%;
+  background: #a9e6ce;
+  cursor: pointer;
 }
-.profileCard .profileCardTitle {
-  color: var(--ink);
-  font-size: 20px;
-  letter-spacing: -0.03em;
-  text-transform: none;
+.swatches button:nth-child(2) {
+  background: #adcaff;
+}
+.swatches button:nth-child(3) {
+  background: #ceb2fa;
+}
+.swatches button[aria-pressed="true"] {
+  outline: 1px solid var(--green);
+}
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 16px;
 }
 .profileCard label {
-  color: #284c44;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+  margin: 0;
 }
-.profileCard input {
-  border-color: #ccdcd6;
-  min-height: 46px;
+.profileCard :is(input:not([type="checkbox"]), select) {
+  background: white;
+  border: 1px solid #ced9da;
+  min-height: 42px;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 9px 12px;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  margin: 0;
+}
+.profileCard input[readonly] {
+  background: var(--wash);
+  color: var(--muted);
+}
+.profileCard select {
+  max-width: 242px;
+}
+.profileCard .setting {
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  gap: 10px;
+  font-weight: 500;
+}
+.profileCard .setting input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 40px;
+  height: 23px;
+  min-height: 0;
+  border-radius: 32px;
+  background: #a5b2b6;
+  padding: 3px;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.profileCard input[type="checkbox"]:checked {
+  background: var(--green);
+}
+.profileCard input[type="checkbox"]:before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border-radius: 50%;
+}
+.profileCard input[type="checkbox"]:checked:before {
+  transform: translateX(17px);
+}
+.saveBtn,
+.signoutBtn {
+  justify-self: start;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 560;
+  min-height: 40px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0 16px;
+}
+.signoutBtn {
+  background: white;
+  color: var(--muted);
+  border: 1px solid var(--line);
 }
 .footer {
-  border: none;
-  padding-top: 0;
+  margin-top: 16px;
 }
-@media (max-width: 540px) {
-  .header .primaryLinkBtn {
-    width: 100%;
+.danger {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.danger :is(button, summary, a),
+.statusErr {
+  color: #a23020;
+  cursor: pointer;
+}
+.danger button {
+  margin-top: 12px;
+}
+.profileCard button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.profileCard .statusOk {
+  color: var(--green);
+}
+@media (max-width: 520px) {
+  .tabs {
+    gap: 2px 14px;
+    margin: 10px 0 16px;
   }
-  .header .avatar {
-    width: 48px;
-    height: 48px;
+  .tabs button {
+    font-size: 13px;
   }
+  .swatches {
+    margin: 0;
+  }
+  .profileCard :is(input, select) {
+    font-size: 16px;
+  }
+}
+
+.reset {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.reset label {
+  width: min(100%, 380px);
+}
+.danger details[open] {
+  display: grid;
+  gap: 12px;
 }

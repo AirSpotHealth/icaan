@@ -52,7 +52,15 @@ export function OrgReviewPanel() {
         </button>
       </section>
     );
-  if (orgs.length === 0) return null;
+  if (orgs.length === 0)
+    return (
+      <div className="review-empty">
+        <h2>No pending applications</h2>
+        <button className="text-button" onClick={() => void load()}>
+          Refresh applications
+        </button>
+      </div>
+    );
 
   async function decide(orgId: string, decision: "approved" | "rejected") {
     setBusyId(orgId);
@@ -82,7 +90,7 @@ export function OrgReviewPanel() {
   return (
     <section
       style={{
-        marginTop: "2rem",
+        marginTop: 0,
         padding: "22px 24px",
         border: "1px solid #e2e8f0",
         borderRadius: 16,

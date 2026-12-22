@@ -159,6 +159,7 @@ test("Google return, new organization, review, access controls, issue and revoke
     [],
   );
   await page.goto("/review");
+  await page.getByRole("button", { name: "Applications", exact: true }).click();
   const application = page.locator("article").filter({ hasText: name });
   await application.getByText("Approve organization").click();
   await expect(application).toHaveCount(0);
@@ -186,6 +187,8 @@ test("Google return, new organization, review, access controls, issue and revoke
     },
   );
   expect([404, 405]).toContain(retired.status());
+  await card.getByRole("button", { name: "Manage", exact: true }).click();
+  await card.getByRole("button", { name: "API keys", exact: true }).click();
   await card.getByText("Create API key", { exact: true }).click();
   await card.getByText("Generate API key").click();
   const codes = page.getByRole("status").locator("code");
@@ -228,6 +231,7 @@ test("Google return, new organization, review, access controls, issue and revoke
   await expect(card.getByText("Publish reading")).toHaveCount(0);
   expect((await request.get(endpoint)).status()).toBe(200);
   await card.getByText("Close setup").click();
+  await card.getByRole("button", { name: "API keys", exact: true }).click();
   await card.getByText("Revoke", { exact: true }).click();
   await expect(card.locator("li").filter({ hasText: "Revoked" })).toHaveCount(
     1,
@@ -246,6 +250,7 @@ test("declined applicant sees the reason and no key controls", async ({
   expect(res.status()).toBe(201);
   await login(page, "reviewer");
   await page.goto("/review");
+  await page.getByRole("button", { name: "Applications", exact: true }).click();
   const app = page.locator("article").filter({ hasText: name });
   await app
     .getByPlaceholder("Optional reviewer note")
@@ -366,7 +371,7 @@ test("signed-in non-CO2 observation, photo failure warning, retained history", a
   await button(page, "Retry photo").click();
   await expect(d.getByRole("status")).toHaveText("Photo attached.");
   await d.getByText("View my readings").click();
-  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   const rows = await (await page.request.get("/api/submissions")).json();
   expect(rows.filter((r: { name: string }) => r.name === name)).toHaveLength(1);
   expect(rows.find((r: { name: string }) => r.name === name)).toMatchObject({

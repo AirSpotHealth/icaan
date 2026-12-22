@@ -570,3 +570,139 @@
     border: 1px solid var(--line);
   }
 }
+.organization {
+  border-radius: 14px;
+  background: var(--paper);
+}
+.identity {
+  padding: 18px 20px;
+  border-bottom: 0;
+  flex-wrap: wrap;
+}
+.meta {
+  flex: 1;
+  min-width: min(190px, 100%);
+}
+.manage,
+.back,
+.pick,
+.views button,
+.overview button {
+  background: transparent;
+  color: var(--green);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  min-height: 36px;
+  font-weight: 550;
+}
+.pick {
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  min-height: 24px;
+}
+.pick:hover,
+.manage:hover,
+.back:hover {
+  text-decoration: underline;
+}
+.back {
+  justify-self: start;
+}
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+}
+.views button {
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding-block: 12px;
+}
+.views button[aria-pressed="true"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px;
+  padding: 20px 0;
+}
+.overview p {
+  grid-column: 1/-1;
+}
+.overview button {
+  padding: 18px;
+  gap: 14px;
+  border-radius: 10px;
+  background: var(--wash);
+  text-align: left;
+}
+.overview button:hover {
+  background: var(--tint);
+}
+.overview span {
+  flex: 1;
+}
+.overview strong {
+  display: block;
+  color: var(--ink);
+}
+.overview small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.content .integration {
+  padding: 22px 0;
+  border: none;
+}
+.content .integration h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.content .keyList {
+  margin: 0;
+}
+.keyList li {
+  background: var(--wash);
+  border-color: var(--line);
+  padding: 14px;
+}
+.keyList summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.keyList code {
+  overflow-wrap: anywhere;
+}
+@container (max-width:670px) {
+  .shell .register {
+    position: static;
+    justify-self: start;
+  }
+  .identity {
+    gap: 10px 12px;
+  }
+  .views {
+    gap: 0 15px;
+  }
+  .views button {
+    font-size: 13px;
+  }
+  .content {
+    padding: 0 16px;
+  }
+  .identity .meta {
+    min-width: min(150px, 100%);
+  }
+}

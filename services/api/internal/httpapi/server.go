@@ -27,6 +27,7 @@ type Config struct {
 	AutoApproveOrgs                  bool
 }
 type Server struct {
+	cognitoTransport http.RoundTripper
 	limits           limits
 	store            *services.Store
 	cfg              Config
@@ -43,7 +44,7 @@ type Server struct {
 
 func New(s *services.Store, c Config) *Server {
 	return &Server{
-		store: s, cfg: c,
+		store: s, cfg: c, cognitoTransport: http.DefaultTransport,
 		uploads: make(chan struct{}, 8), streams: make(chan struct{}, 150),
 		changed:         make(chan struct{}),
 		liveConnections: make(map[*websocket.Conn]context.CancelFunc),
@@ -73,6 +74,7 @@ func (s *Server) Watch(ctx context.Context) {
 func (s *Server) Handler() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /api/v1/account", s.account)
+	m.HandleFunc("POST /api/v1/account/settings", s.settings)
 	m.HandleFunc("GET /api/v1/profile", s.profile)
 	m.HandleFunc("POST /api/v1/profile", s.profile)
 	m.HandleFunc("GET /api/v1/organizations", s.organizations)

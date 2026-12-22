@@ -135,6 +135,8 @@ export const config = {
     "/my-readings",
     "/review",
     "/api/account",
+    "/api/profile",
+    "/api/account/settings",
     "/api/submissions",
     "/api/review",
   ],

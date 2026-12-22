@@ -21,11 +21,13 @@ try:
     def url(user, key):
         return f"postgres://{user}:{quote(env[key], safe='')}@127.0.0.1:55432/{name}?sslmode=disable"
 
-    subprocess.run([os.getenv("GO_BINARY", "go"), "test", "-count=1", "-v", "-timeout=5m",
-                    "-run=^TestParticipationBrowser$", "./internal/httpapi"],
-                   cwd=root / "services/api", check=True,
-                   env={**os.environ, "ICAAN_PARTICIPATION": "1",
-                        "INTEGRATION_DATABASE_URL": url("icaan_runtime", "API_DB_PASSWORD"),
-                        "ADMIN_TEST_URL": url("postgres", "POSTGRES_PASSWORD")})
+    # Run destructive test-account checks only after the browser scenarios finish.
+    for pattern in ("^TestParticipationBrowser$", "^TestAccountControls"):
+        subprocess.run([os.getenv("GO_BINARY", "go"), "test", "-count=1", "-v", "-timeout=5m",
+                        f"-run={pattern}", "./internal/httpapi"],
+                       cwd=root / "services/api", check=True,
+                       env={**os.environ, "ICAAN_PARTICIPATION": "1",
+                            "INTEGRATION_DATABASE_URL": url("icaan_runtime", "API_DB_PASSWORD"),
+                            "ADMIN_TEST_URL": url("postgres", "POSTGRES_PASSWORD")})
 finally:
     subprocess.run(db + ["dropdb", "-U", "postgres", name], check=True)

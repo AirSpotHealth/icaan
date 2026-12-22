@@ -25,7 +25,16 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			internal(w, err)
 			return
 		}
-		write(w, 200, map[string]any{"profile": p})
+		result := map[string]any{"profile": p}
+		if user, ok := r.Context().Value(verifiedKey{}).(verifiedAccount); ok {
+			controls, err := s.store.AccountAction(r.Context(), subject, user.Session, "list", "")
+			if err != nil {
+				fail(w, 503, "unavailable", "Session unavailable")
+				return
+			}
+			result["identity"] = user.public(controls)
+		}
+		write(w, 200, result)
 		return
 	}
 	var body struct {

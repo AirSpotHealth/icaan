@@ -30,21 +30,33 @@ test("published links, feedback and older pages keep a bounded list and retry er
   await page.goto("/my-readings");
   const rows = page.locator(".submission-list article");
   await expect(rows).toHaveCount(25);
-  await expect(rows.first().locator("time")).toHaveAttribute(
+  await expect(rows.first().locator(":scope > time")).toHaveAttribute(
     "datetime",
     "2026-11-04T02:00:00Z",
   );
-  await expect(rows.first().locator("time")).toContainText("4 Nov 2026");
-  await expect(rows.first().locator("time")).toContainText("02:00 UTC");
+  await expect(rows.first().locator(":scope > time")).toContainText(
+    "4 Nov 2026",
+  );
+  await expect(rows.first().locator(":scope > time")).toContainText(
+    "02:00 UTC",
+  );
+  await rows
+    .first()
+    .getByRole("button", { name: /Measurement details for/ })
+    .click();
   await expect(
-    rows.nth(0).getByRole("link", { name: "View published location" }),
+    rows
+      .nth(0)
+      .getByRole("dialog")
+      .getByRole("link", { name: "View published location" }),
   ).toHaveAttribute("href", "/venues/33333333-3333-4333-8333-333333333333");
   await expect(rows.nth(1)).toContainText("Reviewer feedback");
   await expect(rows.nth(1)).toContainText("Please check the observation time.");
   await expect(rows.nth(2)).toContainText("Awaiting review");
   await expect(rows.nth(2).getByRole("link")).toHaveCount(0);
-  await rows.nth(0).getByText("Measurement details", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await expect(rows.nth(0)).toContainText("0%");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Older readings" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "Temporary reading-page outage",

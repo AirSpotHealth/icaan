@@ -228,6 +228,7 @@ test("guest auto-publication, private monitor photo, repeated place, stale repor
   }
   await login(page, "reviewer");
   await page.goto("/review");
+  await page.getByRole("button", { name: "Reports", exact: true }).click();
   await page.getByText(/Reported readings/).click();
   const item = page.locator("article").filter({ hasText: name });
   await expect(item).toContainText("Superseded");
@@ -425,7 +426,7 @@ test("First Google sign-in starts empty and returns to the same private profile 
   await expect(page).toHaveURL(origin + "/dashboard");
   await expect(page.getByText(name)).toHaveCount(0);
   if (info.project.name === "mobile") await button(page, "Menu").click();
-  await page.getByRole("link", { name: "Account", exact: true }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page.getByLabel("Username")).toBeVisible();
   const emailProfile = await request.get(api + "/api/v1/profile", {
     headers: contributor,

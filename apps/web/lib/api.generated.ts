@@ -201,6 +201,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manage the current verified account
+         * @description Credit uses id on/off. Revoke takes a session UUID. Confirm requires code and password. Deletion requires DELETE and recent authentication.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        action: "credit" | "revoke" | "logout" | "reset" | "confirm" | "delete";
+                        id?: string;
+                        code?: string;
+                        password?: string;
+                        /** @enum {string} */
+                        confirmation?: "DELETE";
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated account or sign-out instruction */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            identity?: {
+                                email: string;
+                                provider: string;
+                                credit: boolean;
+                                sessions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    current: boolean;
+                                    name: string;
+                                    /** Format: date-time */
+                                    lastSeen: string;
+                                }[];
+                            };
+                            message?: string;
+                            signedOut?: boolean;
+                        };
+                    };
+                };
+                /** @description Account action failed */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -225,6 +301,19 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            identity?: {
+                                email: string;
+                                provider: string;
+                                credit: boolean;
+                                sessions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    current: boolean;
+                                    name: string;
+                                    /** Format: date-time */
+                                    lastSeen: string;
+                                }[];
+                            };
                             profile: components["schemas"]["UserProfile"] | null;
                         };
                     };

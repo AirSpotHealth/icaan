@@ -252,11 +252,13 @@ test("a failed application inbox offers retry and leaves reading review usable",
   );
   await page.goto("/review");
   const retry = page.getByRole("button", { name: "Retry applications" });
-  await expect(retry).toBeVisible();
   await page.getByLabel("Feedback to contributor").fill("Keep this draft");
+  await page.getByRole("button", { name: "Applications", exact: true }).click();
+  await expect(retry).toBeVisible();
   offline = false;
   await retry.click();
   await expect(retry).toHaveCount(0);
+  await page.getByRole("button", { name: "Readings", exact: true }).click();
   await expect(page.getByLabel("Feedback to contributor")).toHaveValue(
     "Keep this draft",
   );

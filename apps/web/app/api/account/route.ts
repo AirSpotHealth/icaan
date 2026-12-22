@@ -1,3 +1,4 @@
+import { forwardAuthenticatedJSON } from "@/lib/services/org-api";
 import { cognitoSettings } from "@/lib/services/cognito";
 import {
   authConfigured,
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
   try {
     const body = await smallJSON(request);
     if (body.action === "signout") {
+      if (cognitoSettings()) {
+        await forwardAuthenticatedJSON("/api/v1/account/settings", "POST", {
+          action: "logout",
+        }).catch(() => null);
+      }
       await signOutSession();
       return reply({ ok: true });
     }

@@ -47,11 +47,13 @@ export default async function Page() {
       <div className="workspace-title">
         <div>
           <h1>My readings</h1>
-          <p>Measurements you’ve shared with ICAAN.</p>
+          {!signedIn && <p>Measurements you’ve shared with ICAAN.</p>}
         </div>
-        <Link href="/contribute" className="button">
-          Add a reading
-        </Link>
+        {(!signedIn || rows.length > 0) && (
+          <Link href="/contribute" className="button">
+            Add a reading
+          </Link>
+        )}
       </div>
       {!signedIn ? (
         <section className="empty-state">

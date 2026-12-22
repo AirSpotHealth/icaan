@@ -135,8 +135,7 @@
     :global(.review-inbox),
     :global(.review-reading),
     :global(.review-empty),
-    :global(.review-toolbar),
-    :global(.submission-list)
+    :global(.review-toolbar)
   ) {
   background: white;
   border: 1px solid var(--line);
@@ -149,13 +148,6 @@
 }
 .main :global(.empty-state) p {
   margin-inline: auto;
-}
-.main :global(.readings-workspace) :global(.submission-list) article {
-  padding-inline: 18px;
-  border-color: var(--line);
-}
-.main :global(.readings-columns) {
-  padding-inline: 18px;
 }
 .main :global(.review-inbox) button[aria-current="true"] {
   background: #e5f5ef;
@@ -228,4 +220,256 @@
   color: var(--muted);
   margin: 8px auto 0;
   line-height: 1.6;
+}
+.workspace {
+  --ink: #182d30;
+  --muted: #5d7074;
+  --line: #e1e7e7;
+  --green: #086957;
+  --paper: #fff;
+  --wash: #f6f8f9;
+  --tint: #e6f4ee;
+  --shadow: 0 1px 2px #102e2910;
+  --avatar: #cff1e5;
+  --avatarInk: #045e4b;
+  background: var(--wash);
+  font-size: 14px;
+}
+.workspace[data-accent="Sky"] {
+  --avatar: #dfeaff;
+  --avatarInk: #224f91;
+}
+.workspace[data-accent="Orchid"] {
+  --avatar: #ece3ff;
+  --avatarInk: #614298;
+}
+.workspace[data-appearance="Warm"] {
+  --wash: #f7f5f0;
+  --line: #e7e2da;
+  --paper: #fffefa;
+  --tint: #e5efe4;
+}
+.workspace[data-appearance="Contrast"] {
+  --ink: #08181b;
+  --muted: #314449;
+  --line: #9baaaa;
+  --wash: #fff;
+  --green: #014c3e;
+  --tint: #d6f2e9;
+}
+.bar {
+  background: var(--paper);
+  padding: 23px 14px 14px;
+}
+.links {
+  margin-top: 26px;
+  gap: 16px;
+}
+.links nav {
+  gap: 3px;
+}
+.links nav small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 650;
+  margin: 0 14px 7px;
+  color: var(--muted);
+}
+.links nav div small {
+  margin-top: 24px;
+}
+.links a {
+  color: var(--muted);
+  font-weight: 510;
+  min-height: 42px;
+  font-size: 14px;
+}
+.links a[aria-current] {
+  background: var(--tint);
+  color: var(--green);
+  font-weight: 620;
+}
+.bottom {
+  margin-top: auto;
+}
+.links .explore {
+  border: none;
+  color: var(--muted);
+}
+.user {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 12px;
+}
+.user summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 10px;
+}
+.user summary::-webkit-details-marker {
+  display: none;
+}
+.user summary:hover {
+  background: var(--wash);
+}
+.user summary b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--avatar);
+  color: var(--avatarInk);
+  border-radius: 50%;
+  flex: none;
+}
+.user summary span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.user > div {
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 4px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #1232;
+}
+.user button {
+  background: transparent;
+  border: 0;
+  color: #9f3224;
+  padding: 12px 14px;
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.main {
+  width: min(100%, 1190px);
+  padding: 36px clamp(20px, 3.6vw, 56px) 68px;
+  container-type: inline-size;
+}
+.main :global(.workspace) h1 {
+  font-size: clamp(25px, 2.5vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.036em;
+}
+.main :global(.workspace-title) {
+  margin-bottom: 24px;
+  gap: 12px;
+}
+.main :global(.workspace-title) p {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.main :global(.workspace) :global(.button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.main :global(.review-toolbar) {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.main :global(.review-workbench) {
+  gap: 10px;
+}
+.main :global(.review-status):empty {
+  display: none;
+}
+.main
+  :is(
+    :global(.review-inbox),
+    :global(.review-reading),
+    :global(.review-empty)
+  ) {
+  border-radius: 14px;
+}
+@container (max-width:800px) {
+  .main :global(.review-layout) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .main :global(.review-inbox) {
+    position: static;
+    max-height: 178px;
+    overflow: auto;
+  }
+  .main :global(.review-inbox) ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 4px;
+  }
+}
+@media (max-width: 1050px) and (min-width: 851px) {
+  .workspace {
+    grid-template-columns: 206px minmax(0, 1fr);
+  }
+  .row {
+    padding-inline: 6px;
+  }
+  .main {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 850px) {
+  .bar {
+    padding: 10px 16px;
+  }
+  .main {
+    padding: 24px 16px 48px;
+  }
+  .links {
+    margin-top: 22px;
+  }
+  .links nav div small {
+    margin-top: 10px;
+  }
+  .bottom {
+    margin-top: 0;
+  }
+  .user > div {
+    position: static;
+    box-shadow: none;
+  }
+}
+@media (max-width: 560px) {
+  .main :global(.workspace-title) {
+    flex-wrap: wrap;
+  }
+  .main :global(.workspace-title) :global(.button) {
+    width: auto;
+    align-self: flex-start;
+  }
 }

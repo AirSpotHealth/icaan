@@ -20,19 +20,32 @@ export default async function Page({
     redirect("/session-unavailable?returnTo=%2Faccount");
   }
   if (account && forOrganization) redirect("/organizations");
+  const localPreview =
+    process.env.WEB_ORIGIN === "http://127.0.0.1:3300" &&
+    process.env.ICAAN_FIXTURE_NOTICE;
   const content = (
-    <AccountForm
-      forOrganization={forOrganization}
-      configured={authConfigured()}
-      cognito={!!cognitoSettings()}
-      cognitoError={params.error === "cognito"}
-      googleEnabled={
-        authConfigured() && process.env.ICAAN_FIXTURE_GOOGLE === "true"
-      }
-      oauthError={oauthError}
-      hasSession={account !== null}
-      canReview={account?.canReview ?? false}
-    />
+    <>
+      {localPreview && (
+        <p>
+          {localPreview}{" "}
+          <a href="http://127.0.0.1:3315/local-preview">
+            Start a fresh test account
+          </a>
+        </p>
+      )}
+      <AccountForm
+        forOrganization={forOrganization}
+        configured={authConfigured()}
+        cognito={!!cognitoSettings()}
+        cognitoError={params.error === "cognito"}
+        googleEnabled={
+          authConfigured() && process.env.ICAAN_FIXTURE_GOOGLE === "true"
+        }
+        oauthError={oauthError}
+        hasSession={account !== null}
+        canReview={account?.canReview ?? false}
+      />
+    </>
   );
   return (
     <>
