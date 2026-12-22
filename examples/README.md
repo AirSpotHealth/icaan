@@ -68,6 +68,10 @@ Run [viewport_csv.py](viewport_csv.py) from the repository root against your loc
 python3 examples/viewport_csv.py --metric humidity --bounds 151.19 -33.89 151.23 -33.85
 ```
 
+Add `--include-revision` to append a `revision` column when comparing exports.
+It contains each point's revision, which can differ from the snapshot revision.
+Without the flag, the CSV still has three columns.
+
 ### Example data
 
 The [organisation application](../contracts/examples/organization.json) and [guest observation](../contracts/examples/guest-reading.json) are synthetic examples for offline validation. The observation intentionally omits CO₂ and records zero PM₂.₅. Validate the files against [OrgRegistrationInput](../contracts/schemas/OrgRegistrationInput.schema.json) and [GuestInput](../contracts/schemas/GuestInput.schema.json). Never submit examples to a hosted endpoint. The [participation test](../tests/workspace/participation.spec.ts) demonstrates approvals, key management and publication against a temporary local database.
