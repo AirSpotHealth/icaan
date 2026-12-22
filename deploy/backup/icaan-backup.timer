@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily iCAAN PostgreSQL backup and first successful backup of each month
+
+[Timer]
+OnCalendar=*-*-* 01:30:00 Australia/Sydney
+Persistent=true
+
+[Install]
+WantedBy=timers.target

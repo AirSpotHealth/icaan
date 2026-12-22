@@ -1,0 +1,12 @@
+[Unit]
+Description=Check database backup and recovery freshness
+OnFailure=icaan-backup-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -Bu /opt/icaan/backup/backup.py check
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes

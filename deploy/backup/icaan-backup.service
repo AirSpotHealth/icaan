@@ -1,0 +1,25 @@
+[Unit]
+Description=Store and verify the iCAAN PostgreSQL backup
+After=network-online.target docker.service
+Wants=network-online.target
+OnFailure=icaan-backup-alert@%n.service
+StartLimitIntervalSec=2h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+EnvironmentFile=/etc/icaan/backup.env
+WorkingDirectory=/opt/icaan
+StateDirectory=icaan-backup
+StateDirectoryMode=0700
+ExecStart=/usr/bin/flock -w 900 /opt/icaan/release.lock /opt/icaan/backup/run run
+TimeoutStartSec=90min
+Restart=on-failure
+RestartSec=15min
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/icaan/release.lock
+NoNewPrivileges=yes

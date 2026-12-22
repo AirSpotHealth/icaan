@@ -1,0 +1,9 @@
+[Unit]
+Description=Check database backup health hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

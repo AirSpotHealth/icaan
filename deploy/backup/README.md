@@ -1,0 +1,16 @@
+# PostgreSQL backups and recovery
+
+Run independently of the monthly measurements archive. The current deployment uses Python 3.12+, boto3, PostgreSQL 17 tools, Docker and the same TimescaleDB image as the source. Use the existing root-only release.env and libpq profile. Set BACKUP_BUCKET in /etc/icaan/backup.env. Install backup.py and run under /opt/icaan/backup, copy the systemd units into /etc/systemd/system and reload systemd. Run icaan-backup.service followed by icaan-backup-check.service before enabling both timers.
+
+The 01:30 Australia/Sydney job locks against releases, exports a consistent snapshot and takes a PostgreSQL custom dump. A new object key is used on every attempt. Require TLS, conditional PutObject with If-None-Match and GetObject for the host only on the two backup prefixes. S3 server-side encryption uses AES256. No static AWS keys or database passwords belong in this tree. Use lifecycle expiry at 30 days under automated/daily/ and 365 days under automated/monthly/. Keep other prefixes outside these rules. The first successful run of each Sydney month also restores the monthly copy. A failed recovery leaves its success marker unset so retries repeat it.
+
+The worker checks the full downloaded hash and dump catalog. Monthly verification restores the S3 readback into a disposable Docker server with no network or host mounts. The read-only source snapshot supplies counts and digests for every application table and the migration ledger. After comparison the worker finishes TimescaleDB restoration, checks runtime access to the public map function and removes the test server. The dump includes private records. Keep local staging on encrypted disks. Inspect and clean any interrupted scratch directories or stopped test containers after a host crash.
+
+The hourly service flags backups older than 27 hours and overdue monthly restores. Inspect systemctl list-timers 'icaan-backup*' and journalctl -u icaan-backup.service. Failure alerts go to the system journal. Check the host externally for outages. A separate AWS Backup plan covers the production EBS volume at 03:00 Sydney time for seven days. Check the vault for completed recovery points and update the selection if the disk changes. Disk snapshots taken while running are crash-consistent.
+
+## Disaster recovery
+
+1. Select the last known good object before the incident. Download it on an isolated recovery host, compare its SHA-256 with object metadata and the successful job log, and inspect pg_restore --list.
+2. Rebuild an isolated matching PostgreSQL server and required roles. Use the pre-restore, pg_restore --exit-on-error --no-owner and post-restore sequence in backup.py. Recreate login credentials separately and review ownership and grants before cutover. The disposable verification server deliberately uses NOLOGIN roles.
+3. Check application table counts, schema migrations, public history, tenant isolation and archive manifest links. Recover the private measurements bucket separately. Logical dumps omit cluster globals, external authentication, host secrets and S3 objects.
+4. Cut over only after approval. Retain the original database until acceptance. These schedules provide periodic recovery points without continuous WAL replay.

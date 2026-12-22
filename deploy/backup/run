@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+. /etc/icaan/release.env
+export PGSERVICE
+exec /usr/bin/python3 -Bu /opt/icaan/backup/backup.py "$1"
