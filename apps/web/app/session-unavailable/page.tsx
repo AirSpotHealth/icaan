@@ -7,7 +7,7 @@ export default async function Page({
 }) {
   const requested = (await searchParams).returnTo;
   const destination =
-    requested && ["/account", "/my-readings", "/review", "/organizations"].includes(requested)
+    requested && ["/dashboard", "/account", "/my-readings", "/review", "/organizations"].includes(requested)
       ? requested
       : "/account";
   return (

@@ -4,6 +4,11 @@ test("signed-in organization settings keep integration secrets and forms out of 
   context,
   page,
 }, info) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/account$/);
+  await page.request.post("http://127.0.0.1:3301/test/reset", {
+    data: { readings: 6 },
+  });
   await context.addCookies([
     {
       name: "icaan_session",
@@ -12,21 +17,6 @@ test("signed-in organization settings keep integration secrets and forms out of 
       httpOnly: true,
     },
   ]);
-  await page.route("**/api/organizations", (r) =>
-    r.fulfill({
-      json: [
-        {
-          id: "00000000-0000-4000-8000-000000000123",
-          name: "Sensor Collective",
-          status: "approved",
-          role: "owner",
-          category: "community",
-          devices: [],
-          handoffKeys: [],
-        },
-      ],
-    }),
-  );
   await page.route("**/api/profile", (r) =>
     r.fulfill({
       json: { profile: { username: "reviewer", displayName: "Test Reviewer" } },
@@ -55,6 +45,27 @@ test("signed-in organization settings keep integration secrets and forms out of 
   await page.getByText("Create API key", { exact: true }).click();
   await expect(page.getByText("Generate API key")).toBeVisible();
   await fits();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await menu.click();
+  }
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("Sensor Collective")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Recent readings" }),
+  ).toBeVisible();
+  await expect(
+    page.locator("main section").first().getByRole("listitem"),
+  ).toHaveCount(5);
+  await fits();
+  await page.screenshot({
+    path: info.outputPath("dashboard.png"),
+    fullPage: true,
+  });
   for (const route of ["account", "my-readings", "review"]) {
     await page.goto("/" + route);
     await page.getByRole("heading").first().waitFor();

@@ -10,7 +10,7 @@ test.beforeEach(async ({ context, request }) => {
       : route.abort(),
   );
 });
-test("cross-site Google callback renders the signed-in account on its first landing", async ({
+test("cross-site Google callback opens the dashboard after sign-in", async ({
   page,
   context,
   request,
@@ -20,9 +20,9 @@ test("cross-site Google callback renders the signed-in account on its first land
   await expect(page.getByText("Isolated OAuth fixture")).toBeVisible();
   await page.getByRole("link", { name: "Continue to ICAAN" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your account", exact: true }),
+    page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
-  expect(page.url()).toBe("http://127.0.0.1:3300/account?done=1");
+  expect(page.url()).toBe("http://127.0.0.1:3300/dashboard");
   const cookies = await context.cookies();
   expect(cookies.filter((c) => c.name.startsWith("icaan_oauth_"))).toHaveLength(
     0,
@@ -63,7 +63,7 @@ test("an unbound callback cannot erase a pending Google sign-in", async ({
   callback.searchParams.set("code", "isolated-oauth-code");
   await page.goto(callback.toString());
   await expect(
-    page.getByRole("heading", { name: "Your account", exact: true }),
+    page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
   await page.goto(callback.toString());
   expect(
@@ -108,7 +108,7 @@ test("Google popup returns to the preserved reading and submits it once", async 
   expect(await popup.evaluate(() => window.opener === null)).toBe(true);
   await popup.getByRole("link", { name: "Continue to ICAAN" }).click();
   await expect(
-    popup.getByRole("heading", { name: "Your account", exact: true }),
+    popup.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
   await page.bringToFront();
   // The explicit return action covers browsers that do not deliver headless focus events.

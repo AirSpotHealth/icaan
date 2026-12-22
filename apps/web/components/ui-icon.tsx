@@ -1,5 +1,8 @@
 import type { SVGProps } from "react";
 const paths = {
+  dashboard: <path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z" />,
+  menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+
   building: (
     <path d="M3 21h18M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h4v12M8 7h.5m3 0h.5M8 11h.5m3 0h.5M9 21v-5h2v5" />
   ),

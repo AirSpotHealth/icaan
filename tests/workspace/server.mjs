@@ -457,6 +457,16 @@ const server = createServer(async (req, res) => {
       res.setHeader("X-Next-Cursor", String(start + limit));
     return reply(200, ownRows.slice(start, start + limit));
   }
+  if (req.url === "/api/v1/organizations" && req.method === "GET")
+    return reply(200, [{
+      id: "00000000-0000-4000-8000-000000000123",
+      name: "Sensor Collective",
+      status: "approved",
+      role: "owner",
+      category: "community",
+      devices: [],
+      handoffKeys: [],
+    }]);
   if (req.url === "/api/v1/account" && req.method === "GET") {
     accountReads++;
     if (accountUnavailable)

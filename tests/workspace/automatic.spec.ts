@@ -422,6 +422,10 @@ test("First Google sign-in starts empty and returns to the same private profile 
   await button(page, "Back to sign in").click();
   await pass.fill("isolated-passphrase");
   await button(page, "Sign in").click();
+  await expect(page).toHaveURL(origin + "/dashboard");
+  await expect(page.getByText(name)).toHaveCount(0);
+  if (info.project.name === "mobile") await button(page, "Menu").click();
+  await page.getByRole("link", { name: "Account", exact: true }).click();
   await expect(page.getByLabel("Username")).toBeVisible();
   const emailProfile = await request.get(api + "/api/v1/profile", {
     headers: contributor,
@@ -637,7 +641,7 @@ for (const provider of ["email", "Google"]) {
       const popup = await next;
       await popup.getByRole("link", { name: "Continue to ICAAN" }).click();
       await expect(
-        popup.getByRole("heading", { name: "Your account", exact: true }),
+        popup.getByRole("heading", { name: "Dashboard", exact: true }),
       ).toBeVisible();
       await page.bringToFront();
       const returned = button(page, "I’ve signed in");
@@ -685,18 +689,24 @@ test(sensorTest, async ({ page, request }, info) => {
     qualityFlags: ["SYNTHETIC"],
     schemaVersion: 1,
   });
-  async function upload(event: ReturnType<typeof reading>, duplicate = false, skipped = false) {
+  async function upload(
+    event: ReturnType<typeof reading>,
+    duplicate = false,
+    skipped = false,
+  ) {
     const response = await request.post(api + "/api/v1/measurements/batches", {
       headers: { Authorization: "Device " + key },
       data: { deviceId, events: [event], backfill: false },
     });
     expect(response.status()).toBe(200);
-    expect(await response.json()).toMatchObject(
-      { accepted: duplicate || skipped ? 0 : 1, duplicates: Number(duplicate), skipped: Number(skipped) },
-    );
+    expect(await response.json()).toMatchObject({
+      accepted: duplicate || skipped ? 0 : 1,
+      duplicates: Number(duplicate),
+      skipped: Number(skipped),
+    });
   }
   await upload(reading(0, 700));
-  await upload(reading(0.25, 999),false,true);
+  await upload(reading(0.25, 999), false, true);
   // Route the fixed build-time public origin to the disposable service. Use
   // its actual tiles, JSON, native WebSocket handshake and live revisions.
   await page.route("**/api/v1/**", (route) => {

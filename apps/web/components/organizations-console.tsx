@@ -373,21 +373,8 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
         orgs.map((org) => (
           <section key={org.id} className={styles.organization}>
             <div className={styles.identity}>
-              <svg
-                className={styles.wave}
-                viewBox="0 0 600 180"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                {Array.from({ length: 30 }, (_, i) => (
-                  <path
-                    key={i}
-                    d={`M0 ${205 - i * 3} C170 ${150 - i * 6} 190 ${-110 + i * 8} 355 ${65 + i * 3} S555 ${255 - i * 8} 670 ${95 - i * 5}`}
-                  />
-                ))}
-              </svg>
               <div className={styles.emblem}>
-                <UIIcon name="building" width="32" height="32" />
+                <UIIcon name="building" width="20" height="20" />
               </div>
               <div className={styles.meta}>
                 <div className={styles.orgName}>

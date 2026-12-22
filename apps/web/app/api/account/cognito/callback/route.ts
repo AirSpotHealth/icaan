@@ -45,7 +45,7 @@ export async function GET(request: Request) {
       );
       if (resp.status === 200) {
         await saveSession(data, "oauth-return");
-        dest = org ? "/organizations" : "/account?done=1";
+        dest = org ? "/organizations" : "/dashboard";
       }
     } catch {
       /* Never log tokens or callback parameters. */

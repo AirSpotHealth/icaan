@@ -95,7 +95,7 @@ export function AccountCredentials({
       if (mode !== "signin") setConfirmation(true);
       else {
         navigating = true;
-        location.assign(forOrganization ? "/organizations" : "/account?done=1");
+        location.assign(forOrganization ? "/organizations" : "/dashboard");
       }
     } catch (e) {
       setError(

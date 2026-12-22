@@ -126,6 +126,7 @@ export async function middleware(request: NextRequest) {
 // Public maps, tiles, search, assets and venue pages never renew sessions.
 export const config = {
   matcher: [
+    "/dashboard",
     "/account",
     "/organizations",
     "/api/organizations/:path*",

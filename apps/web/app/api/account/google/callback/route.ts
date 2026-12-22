@@ -39,7 +39,7 @@ export async function GET(request: Request) {
         }),
         "oauth-return",
       );
-      destination = forOrganization ? "/organizations" : "/account?done=1";
+      destination = forOrganization ? "/organizations" : "/dashboard";
     } catch {}
   }
   return new Response(null, {

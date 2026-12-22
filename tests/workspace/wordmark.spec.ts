@@ -55,7 +55,13 @@ test("all headers use the map wordmark at every breakpoint", async ({
       httpOnly: true,
     },
   ]);
-  for (const route of ["account", "organizations", "my-readings", "review"]) {
+  for (const route of [
+    "dashboard",
+    "account",
+    "organizations",
+    "my-readings",
+    "review",
+  ]) {
     await page.goto("/" + route);
     await expect(logo).toHaveAttribute("href", "/");
     await expect(

@@ -189,7 +189,13 @@ test("account checks avoid loading readings and show review access only to revie
     data: { canReview: true },
   });
   await page.reload();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole("link", { name: "Review queue" })).toBeVisible();
+  if (
+    await page.getByRole("button", { name: "Close", exact: true }).isVisible()
+  )
+    await page.keyboard.press("Escape");
   await page.screenshot({
     path: `artifacts/account-signed-in-${test.info().project.name}.png`,
     fullPage: true,

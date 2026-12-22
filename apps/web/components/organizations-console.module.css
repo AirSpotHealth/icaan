@@ -330,7 +330,7 @@
   color: #115c4f;
   padding-inline: 15px;
 }
-@media (min-width: 755px) {
+@media (min-width: 980px) {
   .register {
     position: absolute;
     right: 0;
@@ -346,40 +346,21 @@
   min-width: 0;
 }
 .identity {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 20px;
-  background: linear-gradient(110deg, #0c3937 4%, #10554b 66%, #0d6959);
-  color: white;
-  padding: 36px;
-  min-height: 158px;
-  isolation: isolate;
-  overflow: hidden;
-}
-.wave {
-  position: absolute;
-  right: -2%;
-  top: 0;
-  height: 100%;
-  width: 62%;
-  fill: none;
-  stroke: #87e9cb;
-  opacity: 0.38;
-  stroke-width: 0.85;
-  z-index: -1;
-  mask-image: linear-gradient(to right, transparent, #000 75%);
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
 }
 .emblem {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 66px;
-  height: 66px;
-  border: 1px solid #ffffff42;
-  border-radius: 19px;
-  background: #ffffff15;
-  color: #b3f3de;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--green);
+  background: #ebf5f1;
 }
 .meta {
   min-width: 0;
@@ -392,8 +373,8 @@
   gap: 12px;
 }
 .orgName h2 {
-  font-size: 28px;
-  color: white;
+  font-size: 18px;
+  color: var(--ink);
   letter-spacing: -0.035em;
   line-height: 1.2;
   font-weight: 650;
@@ -412,7 +393,7 @@
   color: #68440d;
 }
 .orgName span[data-state="approved"] {
-  background: #c8f6e1;
+  background: #e2f6ed;
   color: #0c5141;
 }
 .orgName span:before {
@@ -423,29 +404,29 @@
   background: currentColor;
 }
 .attributes {
-  font-size: 14px;
+  font-size: 13px;
   gap: 7px 12px;
-  margin-top: 8px;
-  color: #d9ece7;
+  margin-top: 4px;
+  color: var(--muted);
 }
 .attributes strong {
   text-transform: capitalize;
   font-weight: 550;
 }
 .attributes span {
-  border-left: 1px solid #ffffff4a;
+  border-left: 1px solid var(--line);
   padding-left: 12px;
   line-height: 1.1;
 }
 .content {
-  padding: 0 32px;
+  padding: 0 24px;
   min-width: 0;
 }
 .content > p {
   padding: 20px 0;
 }
 .devices {
-  padding: 28px 0;
+  padding: 22px 0;
   display: grid;
   gap: 18px;
 }
@@ -458,7 +439,7 @@
 }
 .deviceTitle h3 {
   font-weight: 650;
-  font-size: 19px;
+  font-size: 16px;
   letter-spacing: -0.025em;
   margin: 0 0 5px;
 }
@@ -555,7 +536,7 @@
 .shell .card .primaryButton {
   background: var(--green);
 }
-@media (max-width: 754px) {
+@media (max-width: 979px) {
   .shell {
     gap: 18px;
   }
@@ -563,27 +544,14 @@
     justify-self: start;
   }
   .identity {
-    padding: 24px 20px;
-    gap: 14px;
-    min-height: 132px;
-  }
-  .wave {
-    width: 80%;
-    opacity: 0.2;
-  }
-  .emblem {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-  }
-  .emblem svg {
-    width: 25px;
+    padding: 16px 18px;
+    gap: 12px;
   }
   .orgName {
     gap: 8px;
   }
   .orgName h2 {
-    font-size: 23px;
+    font-size: 17px;
   }
   .attributes {
     font-size: 12px;
