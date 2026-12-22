@@ -1,4 +1,4 @@
-// Transitional login for previously linked accounts. Never infer a provider
+// Cognito managed login. Never infer a provider
 // from a return URL or send Cognito refresh credentials to the old provider.
 const prefix = "cg1.";
 export const isCognitoRefresh = (value: string) => value.startsWith(prefix);
@@ -24,7 +24,11 @@ export function cognitoSettings() {
     callback: origin + "/api/account/cognito/callback",
   };
 }
-export function authorizationUrl(challenge: string, state: string) {
+export function authorizationUrl(
+  challenge: string,
+  state: string,
+  google = false,
+) {
   const cfg = cognitoSettings();
   if (!cfg) throw Error("Login unavailable");
   const url = new URL("/oauth2/authorize", cfg.domain);
@@ -37,6 +41,7 @@ export function authorizationUrl(challenge: string, state: string) {
     code_challenge_method: "S256",
     state,
     prompt: "login",
+    ...(google ? { identity_provider: "Google" } : {}),
   }).toString();
   return url;
 }

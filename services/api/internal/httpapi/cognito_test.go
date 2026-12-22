@@ -38,3 +38,17 @@ func TestCognitoChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyCognitoWhenConfigured(t *testing.T) {
+	if ValidCognitoConfig("ap-southeast-2_test", "") || ValidCognitoConfig("us-east-1_test", "client") || !ValidCognitoConfig("ap-southeast-2_test", "client") {
+		t.Fatal("unexpected pool configuration")
+	}
+	s := New(nil, Config{CognitoPool: "ap-southeast-2_test", CognitoClient: "client", AuthURL: "https://old.invalid", AuthKey: "retired"})
+	for _, issuer := range []string{"https://old.invalid/auth/v1", cognitoEndpoint + "ap-southeast-2_wrong"} {
+		req, _ := http.NewRequest("GET", "https://example.com", nil)
+		req.Header.Set("Authorization", "Bearer "+fixtureIdentityToken(issuer, "b0000000-0000-4000-8000-000000000001"))
+		if _, err := s.subject(req); err != errInvalidIdentity {
+			t.Fatalf("unexpected issuer result %v", err)
+		}
+	}
+}

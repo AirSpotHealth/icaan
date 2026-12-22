@@ -159,3 +159,60 @@
   background: #fef2f2;
   color: #b91c1c;
 }
+.header {
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.header > div {
+  flex: 1;
+}
+.header .avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #d6f2e7;
+  color: #126454;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 26px;
+}
+.header .primaryLinkBtn,
+.profileCard .saveBtn {
+  background: var(--green);
+  border-radius: 11px;
+}
+.profileCard {
+  padding: clamp(20px, 4vw, 34px);
+  border-radius: 20px;
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+  gap: 22px;
+}
+.profileCard .profileCardTitle {
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.profileCard label {
+  color: #284c44;
+}
+.profileCard input {
+  border-color: #ccdcd6;
+  min-height: 46px;
+}
+.footer {
+  border: none;
+  padding-top: 0;
+}
+@media (max-width: 540px) {
+  .header .primaryLinkBtn {
+    width: 100%;
+  }
+  .header .avatar {
+    width: 48px;
+    height: 48px;
+  }
+}

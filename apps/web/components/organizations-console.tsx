@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { UIIcon } from "./ui-icon";
 import Link from "next/link";
 import styles from "./organizations-console.module.css";
 
@@ -300,7 +301,7 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
       )}
 
       {orgs.length > 0 && (
-        <div>
+        <div className={styles.register}>
           <button
             className={styles.secondaryButton}
             type="button"
@@ -308,6 +309,7 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
             disabled={busy}
             onClick={() => setRegistering(!registering)}
           >
+            <UIIcon name={registering ? "close" : "plus"} />
             {registering
               ? "Close registration"
               : "Register another organization"}
@@ -411,39 +413,53 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
         </section>
       )}
 
-      {loading ? (
+      {loading && !orgs.length ? (
         <p className={styles.muted}>Loading your organizations…</p>
       ) : (
         orgs.map((org) => (
-          <section key={org.id} className={styles.card}>
-            <div style={{ display: "grid", gap: "6px" }}>
-              <div
-                className={styles.inlineRow}
-                style={{ justifyContent: "space-between" }}
+          <section key={org.id} className={styles.organization}>
+            <div className={styles.identity}>
+              <svg
+                className={styles.wave}
+                viewBox="0 0 600 180"
+                preserveAspectRatio="none"
+                aria-hidden="true"
               >
-                <h2>{org.name}</h2>
-                <span
-                  className={
-                    org.status === "pending"
-                      ? styles.badgePending
-                      : org.status === "rejected"
-                        ? styles.badgeRejected
-                        : styles.badgeApproved
-                  }
-                >
-                  {org.status ?? "unavailable"}
-                </span>
+                {Array.from({ length: 30 }, (_, i) => (
+                  <path
+                    key={i}
+                    d={`M0 ${205 - i * 3} C170 ${150 - i * 6} 190 ${-110 + i * 8} 355 ${65 + i * 3} S555 ${255 - i * 8} 670 ${95 - i * 5}`}
+                  />
+                ))}
+              </svg>
+              <div className={styles.emblem}>
+                <UIIcon name="building" width="32" height="32" />
               </div>
-              <p className={styles.muted}>
-                Role: <strong>{org.role}</strong>
-                {org.category ? ` · ${org.category}` : ""}
-                {org.region ? ` · ${org.region}` : ""} · ID:{" "}
-                <code>{org.id}</code>
-              </p>
+              <div className={styles.meta}>
+                <div className={styles.orgName}>
+                  <h2>{org.name}</h2>
+                  <span data-state={org.status}>
+                    {org.status ?? "unavailable"}
+                  </span>
+                </div>
+                <div className={styles.attributes}>
+                  <strong>{org.role}</strong>
+                  {org.category && (
+                    <span>
+                      {ORG_CATEGORIES.find(
+                        ([id]) => id === org.category,
+                      )?.[1] ?? org.category}
+                    </span>
+                  )}
+                  {org.region && <span>{org.region}</span>}
+                </div>
+              </div>
+            </div>
+            <div className={styles.content}>
               {org.status === "pending" && (
                 <p style={{ margin: 0, fontSize: 13, color: "#92400e" }}>
-                  Pending reviewer approval. Device API keys and Open Handoff
-                  keys unlock once approved.
+                  Pending reviewer approval. You can connect devices once
+                  approved.
                 </p>
               )}
               {org.status === "rejected" && (
@@ -452,162 +468,170 @@ export function OrganizationsConsole({ signedIn }: { signedIn: boolean }) {
                   {org.reviewNote ? `: ${org.reviewNote}` : "."}
                 </p>
               )}
-            </div>
-
-            {org.status === "approved" && org.role !== "viewer" && (
-              <>
-                <hr className={styles.divider} />
-                <div style={{ display: "grid", gap: "10px" }}>
-                  <div>
-                    <h3>Device API keys (automated REST uploads)</h3>
-                    <p className={styles.muted}>
-                      Save the key, then have the owner assign a public venue
-                      before the first upload.{" "}
+              {org.status === "approved" && org.role !== "viewer" && (
+                <>
+                  <div className={styles.devices}>
+                    <div className={styles.deviceTitle}>
+                      <div>
+                        <h3>Sensor connections</h3>
+                        <p className={styles.muted}>
+                          Connect a monitor to send readings automatically.
+                        </p>
+                      </div>
                       <a
                         href="https://github.com/AirSpotHealth/icaan/blob/main/docs/airgradient.md"
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Connect an AirGradient monitor
+                        Setup guide ↗
                       </a>
-                    </p>
-                    <p className={styles.muted}>
-                      Send batches to{" "}
-                      <code>POST /api/v1/measurements/batches</code> using{" "}
-                      <code>Authorization: Device &lt;apiKey&gt;</code>.
-                    </p>
+                    </div>
+                    <details className={styles.connect}>
+                      <summary>
+                        <UIIcon name="plus" />
+                        Connect a sensor
+                      </summary>
+                      <p className={styles.muted}>
+                        Give your sensor a label and save its key. An owner must
+                        assign a venue before the first upload.
+                      </p>
+                      <div className={styles.inlineRow}>
+                        <input
+                          type="text"
+                          className={styles.input}
+                          maxLength={120}
+                          aria-label="Device label"
+                          placeholder="Device label, e.g. Lobby monitor"
+                          value={deviceLabels[org.id] ?? ""}
+                          onChange={(e) =>
+                            setDeviceLabels((prev) => ({
+                              ...prev,
+                              [org.id]: e.target.value,
+                            }))
+                          }
+                        />
+                        <button
+                          type="button"
+                          className={styles.primaryButton}
+                          disabled={busy}
+                          onClick={() => createDeviceKey(org)}
+                        >
+                          Generate device key
+                        </button>
+                      </div>
+                    </details>
+                    {org.devices.length > 0 && (
+                      <ul className={styles.keyList}>
+                        {org.devices.map((d) => (
+                          <li key={d.id}>
+                            <span>
+                              <strong>{d.label || "Unnamed device"}</strong> (
+                              <code>{d.id}</code>) —{" "}
+                              {d.revoked
+                                ? "Revoked"
+                                : d.venueId
+                                  ? d.venueName +
+                                    (d.autoPublish
+                                      ? " · Automatic publication"
+                                      : " · Owner review")
+                                  : "Needs a venue"}
+                            </span>
+                            {!d.revoked && org.role === "owner" && (
+                              <SensorSetup
+                                org={org.id}
+                                device={d}
+                                reload={load}
+                              />
+                            )}
+                            {!d.revoked && (
+                              <button
+                                type="button"
+                                className={styles.dangerButton}
+                                disabled={busy}
+                                onClick={() => revokeDevice(org.id, d.id)}
+                              >
+                                Revoke
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  <div className={styles.inlineRow}>
-                    <input
-                      type="text"
-                      className={styles.input}
-                      maxLength={120}
-                      placeholder="Device label (e.g. Lobby Aranet4)"
-                      value={deviceLabels[org.id] ?? ""}
-                      onChange={(e) =>
-                        setDeviceLabels((prev) => ({
-                          ...prev,
-                          [org.id]: e.target.value,
-                        }))
-                      }
-                    />
-                    <button
-                      type="button"
-                      className={styles.primaryButton}
-                      disabled={busy}
-                      onClick={() => createDeviceKey(org)}
-                    >
-                      Generate device key
-                    </button>
-                  </div>
-                  {org.devices.length > 0 && (
-                    <ul className={styles.keyList}>
-                      {org.devices.map((d) => (
-                        <li key={d.id}>
-                          <span>
-                            <strong>{d.label || "Unnamed device"}</strong> (
-                            <code>{d.id}</code>) —{" "}
-                            {d.revoked
-                              ? "Revoked"
-                              : d.venueId
-                                ? d.venueName +
-                                  (d.autoPublish
-                                    ? " · Automatic publication"
-                                    : " · Owner review")
-                                : "Needs a venue"}
-                          </span>
-                          {!d.revoked && org.role === "owner" && (
-                            <SensorSetup
-                              org={org.id}
-                              device={d}
-                              reload={load}
-                            />
-                          )}
-                          {!d.revoked && (
-                            <button
-                              type="button"
-                              className={styles.dangerButton}
-                              disabled={busy}
-                              onClick={() => revokeDevice(org.id, d.id)}
-                            >
-                              Revoke
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
 
-                <hr className={styles.divider} />
-                <div style={{ display: "grid", gap: "10px" }}>
-                  <div>
-                    <h3>Open mobile handoff keys (AES-256-GCM)</h3>
+                  <details className={styles.integration}>
+                    <summary>
+                      <UIIcon name="phone" />
+                      <span>Mobile app integration</span>
+                      <UIIcon name="chevron" />
+                    </summary>
                     <p className={styles.muted}>
-                      Let your mobile app or Live Activity launch ICAAN Map with
-                      prefilled sensor readings via{" "}
-                      <code>
-                        /#kid=&lt;kid&gt;&amp;deviceId=&lt;enc&gt;&amp;co2=&lt;enc&gt;
-                      </code>{" "}
-                      (optional <code>temperature</code>, <code>humidity</code>,{" "}
-                      <code>pm25</code>, <code>instrument</code>,{" "}
-                      <code>ts</code>, <code>records</code>). Apps without
-                      encryption can also open{" "}
-                      <code>
-                        /contribute?co2=742&amp;pm25=4.2&amp;instrument=Aranet4
-                      </code>{" "}
-                      directly.
+                      For developers connecting a compatible app such as
+                      AirSpot. A handoff key lets the app open iCAAN with a
+                      reading ready to review.
                     </p>
-                  </div>
-                  <div className={styles.inlineRow}>
-                    <input
-                      type="text"
-                      className={styles.input}
-                      maxLength={120}
-                      placeholder="Key label / instrument (e.g. AirSpot iOS)"
-                      value={handoffLabels[org.id] ?? ""}
-                      onChange={(e) =>
-                        setHandoffLabels((prev) => ({
-                          ...prev,
-                          [org.id]: e.target.value,
-                        }))
-                      }
-                    />
-                    <button
-                      type="button"
-                      className={styles.primaryButton}
-                      disabled={busy}
-                      onClick={() => createHandoffKey(org)}
-                    >
-                      Generate handoff key
-                    </button>
-                  </div>
-                  {org.handoffKeys.length > 0 && (
-                    <ul className={styles.keyList}>
-                      {org.handoffKeys.map((k) => (
-                        <li key={k.kid}>
-                          <span>
-                            <strong>{k.label || "Handoff key"}</strong> (
-                            <code>{k.kid}</code>, {k.algorithm}) —{" "}
-                            {k.revoked ? "Revoked" : "Active"}
-                          </span>
-                          {!k.revoked && (
-                            <button
-                              type="button"
-                              className={styles.dangerButton}
-                              disabled={busy}
-                              onClick={() => revokeHandoffKey(org.id, k.kid)}
-                            >
-                              Revoke
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </>
-            )}
+                    <div className={styles.inlineRow}>
+                      <input
+                        type="text"
+                        className={styles.input}
+                        maxLength={120}
+                        aria-label="Mobile key label"
+                        placeholder="App name"
+                        value={handoffLabels[org.id] ?? ""}
+                        onChange={(e) =>
+                          setHandoffLabels((prev) => ({
+                            ...prev,
+                            [org.id]: e.target.value,
+                          }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        className={styles.primaryButton}
+                        disabled={busy}
+                        onClick={() => createHandoffKey(org)}
+                      >
+                        Generate handoff key
+                      </button>
+                    </div>
+                    {org.handoffKeys.length > 0 && (
+                      <ul className={styles.keyList}>
+                        {org.handoffKeys.map((k) => (
+                          <li key={k.kid}>
+                            <span>
+                              <strong>{k.label || "Handoff key"}</strong> (
+                              <code>{k.kid}</code>, {k.algorithm}) —{" "}
+                              {k.revoked ? "Revoked" : "Active"}
+                            </span>
+                            {!k.revoked && (
+                              <button
+                                type="button"
+                                className={styles.dangerButton}
+                                disabled={busy}
+                                onClick={() => revokeHandoffKey(org.id, k.kid)}
+                              >
+                                Revoke
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </details>
+                </>
+              )}
+              <details className={styles.integration}>
+                <summary>
+                  <UIIcon name="building" />
+                  <span>Organization details</span>
+                  <UIIcon name="chevron" />
+                </summary>
+                <p className={styles.muted}>Organization ID</p>
+                <code>{org.id}</code>
+                {org.website && <p>{org.website}</p>}
+                {org.description && <p>{org.description}</p>}
+              </details>
+            </div>
           </section>
         ))
       )}

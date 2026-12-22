@@ -17,22 +17,29 @@ var errInvalidIdentity = errors.New("invalid identity")
 
 func (s *Server) subject(r *http.Request) (string, error) {
 	header := r.Header.Get("Authorization")
+	if s.cfg.CognitoPool != "" || s.cfg.CognitoClient != "" {
+		token, ok := strings.CutPrefix(header, "Bearer ")
+		issuer, sub, err := identityHint(token)
+		if !ok || err != nil || issuer != cognitoEndpoint+s.cfg.CognitoPool {
+			return "", errInvalidIdentity
+		}
+		return s.cognitoSubject(r, token, sub)
+	}
+	// Only isolated test servers inject a fixture provider. The executable
+	// never reads historical provider URLs or API keys.
 	if !strings.HasPrefix(header, "Bearer ") || s.cfg.AuthURL == "" || s.cfg.AuthKey == "" {
 		return "", errInvalidIdentity
 	}
 	origin, key := s.cfg.AuthURL, s.cfg.AuthKey
 	issuer, claimedSubject := "", ""
 	legacy := false
-	if s.cfg.LegacyAuthURL != "" || s.cfg.CognitoPool != "" {
+	if s.cfg.LegacyAuthURL != "" {
 		// Unverified claims select an explicitly trusted origin only. They never
 		// authenticate a request or supply the subject used for authorisation.
 		var err error
 		issuer, claimedSubject, err = identityHint(strings.TrimPrefix(header, "Bearer "))
 		if err != nil {
 			return "", err
-		}
-		if s.cfg.CognitoPool != "" && issuer == cognitoEndpoint+s.cfg.CognitoPool {
-			return s.cognitoSubject(r, strings.TrimPrefix(header, "Bearer "), claimedSubject)
 		}
 		switch issuer {
 		case s.cfg.AuthURL + "/auth/v1":

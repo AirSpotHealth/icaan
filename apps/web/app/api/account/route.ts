@@ -1,3 +1,4 @@
+import { cognitoSettings } from "@/lib/services/cognito";
 import {
   authConfigured,
   authRequest,
@@ -14,8 +15,10 @@ export async function GET() {
     return reply({
       authenticated: account !== null,
       canReview: account?.canReview ?? false,
+      cognitoEnabled: !!cognitoSettings(),
       googleEnabled:
-        authConfigured() && process.env.GOOGLE_AUTH_ENABLED === "true",
+        !!cognitoSettings() ||
+        (authConfigured() && process.env.ICAAN_FIXTURE_GOOGLE === "true"),
     });
   } catch {
     return reply({ error: "Unable to check sign-in. Please try again." }, 503);
@@ -30,6 +33,8 @@ export async function POST(request: Request) {
       await signOutSession();
       return reply({ ok: true });
     }
+    if (cognitoSettings())
+      return reply({ error: "Continue through iCAAN sign-in." }, 410);
     if (!authConfigured())
       return reply(
         {

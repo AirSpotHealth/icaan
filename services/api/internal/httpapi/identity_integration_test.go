@@ -157,3 +157,46 @@ func TestLegacyIdentityBridgeHTTP(t *testing.T) {
 	send(legacyToken, 401, false)
 	send(primaryToken, 200, true)
 }
+
+func TestCognitoSubjectMigration(t *testing.T) {
+	dsn := os.Getenv("INTEGRATION_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("isolated database required")
+	}
+	cfg, err := pgx.ParseConfig(dsn)
+	if err != nil || cfg.Database != "icaan_test" {
+		t.Fatal("isolated test database required")
+	}
+	ctx := context.Background()
+	store, err := services.New(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Pool.Close()
+	admin, err := pgx.Connect(ctx, os.Getenv("ADMIN_TEST_URL"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close(ctx)
+	issuer, source, target := cognitoEndpoint+"ap-southeast-2_fixture", newID(), newID()
+	fresh, err := store.ResolveCognitoIdentity(ctx, issuer, source)
+	if err != nil || !services.UUID(fresh) || fresh == source {
+		t.Fatalf("new verified user: %v", err)
+	}
+	if again, err := store.ResolveCognitoIdentity(ctx, issuer, source); err != nil || again != fresh {
+		t.Fatal("new ID changed")
+	}
+	if _, err = admin.Exec(ctx, "INSERT INTO app.identity_links(source_issuer,source_subject,target_issuer,target_subject,decision_reference) VALUES($1,$2,'former',$3,'isolated fixture')", issuer, source, target); err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Exec(ctx, "DELETE FROM app.identity_links WHERE source_subject=$1", source)
+	if mapped, err := store.ResolveCognitoIdentity(ctx, issuer, source); err != nil || mapped != target {
+		t.Fatalf("migrated subject: %v", err)
+	}
+	if _, err = admin.Exec(ctx, "UPDATE app.identity_links SET revoked_at=now() WHERE source_subject=$1", source); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.ResolveCognitoIdentity(ctx, issuer, source); err != pgx.ErrNoRows {
+		t.Fatal("revocation did not block login")
+	}
+}

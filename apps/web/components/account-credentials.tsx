@@ -110,6 +110,44 @@ export function AccountCredentials({
       }
     }
   }
+  if (cognito)
+    return (
+      <>
+        <h1>Sign in to iCAAN</h1>
+        <p className="account-intro">
+          Use your email or Google to sign in or create an account.
+        </p>
+        {(cognitoError || oauthError) && (
+          <p role="alert" className="notice">
+            Sign-in was not completed. Please try again.
+          </p>
+        )}
+        <form
+          method="post"
+          action={
+            "/api/account/cognito?provider=google" +
+            (forOrganization ? "&org=1" : "")
+          }
+        >
+          <button className="google-button">Continue with Google</button>
+        </form>
+        <form
+          method="post"
+          action={"/api/account/cognito" + (forOrganization ? "?org=1" : "")}
+        >
+          <button className="button">Continue with email</button>
+        </form>
+        <p className="muted">
+          Returning members can use an email code. New here? Choose Sign up on
+          the next screen.
+        </p>
+        {!forOrganization && (
+          <Link className="account-explore" href="/organizations">
+            Register an organization
+          </Link>
+        )}
+      </>
+    );
   return (
     <>
       <h1 ref={heading} tabIndex={-1}>
@@ -179,24 +217,6 @@ export function AccountCredentials({
               Account access is not connected in this preview yet. You can
               explore the map and prepare a reading.
             </p>
-          )}
-          {cognitoError && (
-            <p className="notice" role="alert">
-              Sign-in was not completed. You can still use your existing login
-              below.
-            </p>
-          )}
-          {cognito && mode === "signin" && (
-            <form
-              method="post"
-              action={
-                "/api/account/cognito" + (forOrganization ? "?org=1" : "")
-              }
-            >
-              <button className="button" disabled={busy}>
-                Sign in with an email code
-              </button>
-            </form>
           )}
           {oauthError && (
             <p className="notice" role="alert">

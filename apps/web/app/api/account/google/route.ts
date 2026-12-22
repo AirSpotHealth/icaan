@@ -6,7 +6,7 @@ import { createPKCE, googleAuthorizeURL } from "@/lib/services/oauth";
 export async function POST(request: Request) {
   if (!sameOrigin(request))
     return reply({ error: "Request origin not allowed." }, 403);
-  if (!authConfigured() || process.env.GOOGLE_AUTH_ENABLED !== "true")
+  if (!authConfigured() || process.env.ICAAN_FIXTURE_GOOGLE !== "true")
     return reply(
       { error: "Google sign-in is not connected in this preview yet." },
       503,
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const origin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
     const flow = createPKCE();
     const url = googleAuthorizeURL(
-      process.env.AIRSPOT_AUTH_URL!,
+      process.env.ICAAN_FIXTURE_URL!,
       origin,
       flow.challenge,
       flow.nonce,

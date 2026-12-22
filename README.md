@@ -69,7 +69,7 @@ Configure `.env` locally. Never commit it or paste keys into chat:
 - `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`: preview public `pk.` token, restricted to `http://localhost:3000`; default public/read scopes, no secret scopes. Rebuild after changing it.
 - `GEOAPIFY_API_KEY`: separate project key, used only by Go. Restart the API after changing it. Browser-referrer restrictions are not appropriate for this server-side call; use supported server restrictions.
 - `SEARCH_DAILY_LIMIT`: total upstream request budget, not number of users/searches. Each combined lookup normally uses two credits; failures also count.
-- The AIRSPOT_AUTH variables configure the ICAAN identity provider. Leave them blank for provider-free tests. Device authentication works independently.
+- Use the [Cognito settings](deploy/README.md#cognito-sign-in) for iCAAN accounts. Leave them blank for provider-free tests. Device authentication works independently.
 
 In one terminal, start the API.
 

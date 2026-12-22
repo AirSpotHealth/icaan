@@ -20,3 +20,215 @@
   padding: 0;
   margin: 0;
 }
+.workspace {
+  --ink: #123c38;
+  --green: #096454;
+  --muted: #57716d;
+  --line: #dbe6e3;
+  --shadow: 0 2px 4px #0d433807, 0 12px 30px -16px #123c381a;
+  min-height: 100dvh;
+  background: #f5f8f7;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.bar {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 550;
+}
+.row .brand {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -1.15px;
+  color: #103f38;
+}
+.brand svg {
+  color: #087867;
+  width: 30px;
+  height: 30px;
+  stroke-width: 2;
+}
+.row nav {
+  display: flex;
+  gap: clamp(12px, 2.5vw, 34px);
+}
+.row nav a {
+  color: #536963;
+  font-size: 14px;
+  min-height: 72px;
+  position: relative;
+}
+.row a:hover,
+.row nav a[aria-current] {
+  color: #006955;
+}
+.row nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #087864;
+  border-radius: 4px 4px 0 0;
+}
+.row .explore {
+  font-size: 13px;
+  border: 1px solid #cddfda;
+  border-radius: 32px;
+  padding: 10px 15px;
+  background: #fafffd;
+}
+.row .explore:hover {
+  background: #e3f4ee;
+}
+.main {
+  width: min(100%, 1060px);
+  padding-top: clamp(30px, 5vw, 62px);
+}
+.main :global(.workspace) h1 {
+  font-size: clamp(29px, 4vw, 36px);
+  line-height: 1.15;
+  font-weight: 670;
+  color: var(--ink);
+  letter-spacing: -0.042em;
+  margin: 0;
+}
+.main :global(.workspace-title) {
+  margin-bottom: 28px;
+  align-items: center;
+}
+.main :global(.workspace-title) p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 8px;
+}
+.main :global(.workspace) :global(.button) {
+  background: var(--green);
+  border-radius: 11px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 44px;
+}
+.main :global(.workspace) :global(.button):hover {
+  background: #08493f;
+}
+.main
+  :is(
+    :global(.empty-state),
+    :global(.review-inbox),
+    :global(.review-reading),
+    :global(.review-empty),
+    :global(.review-toolbar),
+    :global(.submission-list)
+  ) {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.main :global(.workspace) :global(.empty-state) {
+  padding: clamp(24px, 5vw, 54px);
+  text-align: center;
+}
+.main :global(.empty-state) p {
+  margin-inline: auto;
+}
+.main :global(.readings-workspace) :global(.submission-list) article {
+  padding-inline: 18px;
+  border-color: var(--line);
+}
+.main :global(.readings-columns) {
+  padding-inline: 18px;
+}
+.main :global(.review-inbox) button[aria-current="true"] {
+  background: #e5f5ef;
+  color: var(--green);
+  box-shadow: inset 3px 0 #0a7764;
+}
+.main :global(.review-toolbar) {
+  padding: 14px 18px;
+}
+.main :global(.readings-pagination) {
+  margin-top: 16px;
+}
+.main :global(.account-layout.account-overview) {
+  max-width: 790px;
+}
+@media (max-width: 850px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-inline: 16px;
+  }
+  .row .brand {
+    min-height: 60px;
+    font-size: 21px;
+  }
+  .row .explore {
+    padding: 7px 12px;
+  }
+  .row nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    border-top: 1px solid #edf2f0;
+    gap: 4px;
+  }
+  .row nav a {
+    min-height: 50px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .row nav a {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    min-height: 60px;
+  }
+  .row nav a svg {
+    width: 20px;
+    height: 20px;
+  }
+  .main :global(.workspace-title) {
+    align-items: stretch;
+  }
+  .main :global(.review-toolbar) {
+    padding: 12px;
+  }
+}
+
+.main :global(.review-workspace) :global(.review-empty) {
+  padding: 32px;
+  text-align: center;
+}
+.main :global(.review-empty) h2,
+.main :global(.empty-state) h2 {
+  font-size: 21px;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+}
+.main :global(.review-empty) p {
+  color: var(--muted);
+  margin: 8px auto 0;
+  line-height: 1.6;
+}

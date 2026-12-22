@@ -1,4 +1,5 @@
 "use client";
+import { UIIcon } from "./ui-icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AccountCredentials } from "./account-credentials";
@@ -107,6 +108,13 @@ export function AccountForm({
         {hasSession ? (
           <>
             <div className={profileStyles.header}>
+              <div aria-hidden="true" className={profileStyles.avatar}>
+                {(displayName.trim() || username.trim() || "")
+                  .slice(0, 1)
+                  .toUpperCase() || (
+                  <UIIcon name="account" width={25} height={25} />
+                )}
+              </div>
               <div>
                 <h1>{displayName.trim() || "Your account"}</h1>
                 <p>

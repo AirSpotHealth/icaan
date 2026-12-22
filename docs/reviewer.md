@@ -2,8 +2,15 @@
 
 An operator needs one confirmed reviewer and a different applicant. The [local demo](airgradient.md#try-it-without-hardware) handles both automatically. Never use its identities on another system.
 
-1. Set up your own hosted Supabase Auth project with email confirmation. Set `AIRSPOT_AUTH_URL` to that project's HTTPS URL and `AIRSPOT_AUTH_ANON_KEY` to its public anonymous key on both the web server and API. These names are historical. Leave legacy identity settings blank. Set the identity project’s Site URL and the application’s `WEB_ORIGIN` to your own web origin (locally `http://localhost:3000`). Configure the [callback URLs](deployment.md#accounts-and-community-observations) if enabling optional Google login or password recovery. Use `AUTO_APPROVE_ORGS=false`. Restart both servers.
-2. Ask the nominated reviewer to create and confirm an account through your site. Verify the person through a separate trusted channel. In **Authentication → Users** of that exact provider, check the confirmed account and copy its **User UID**. Never use an email, organisation ID, device ID, unverified token or ID copied from an issue. Record who authorised access and when.
+1. [Configure Cognito](../deploy/README.md#cognito-sign-in) and sign in using a verified account.
+2. Verify the person's issuer and immutable sub in the configured pool. Record who authorized reviewer access and when. Run the following lookup in the database session from step 3. Use the returned local UUID for both granting and revoking access. Stop if the result is empty.
+
+```sql
+\prompt 'Cognito issuer > ' issuer
+\prompt 'Verified Cognito sub > ' cognito_sub
+SELECT app.cognito_subject(:'issuer', :'cognito_sub'::uuid);
+```
+
 3. Open a privileged psql session to **your iCAAN application database**, separate from the identity provider. For an isolated local installation use `docker compose exec db psql -X -U postgres -d icaan`. Verify the target with `\conninfo`. The application login cannot grant this role.
 
 ```sql

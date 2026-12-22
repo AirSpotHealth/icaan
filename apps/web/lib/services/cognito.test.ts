@@ -66,3 +66,14 @@ test("revoked refresh credentials expire locally", async () => {
     CognitoExpired,
   );
 });
+
+test("Google uses the same Cognito client and code flow", () => {
+  setup();
+  const url = authorizationUrl("challenge", "state", true);
+  expect(url.searchParams.get("identity_provider")).toBe("Google");
+  expect(
+    authorizationUrl("challenge", "state").searchParams.has(
+      "identity_provider",
+    ),
+  ).toBe(false);
+});

@@ -19,7 +19,7 @@ export default async function OrganizationsPage() {
       <div className={styles.shell} style={{ maxWidth: "none", padding: 0 }}>
         <header className={styles.intro}>
           <h1>Organizations</h1>
-          <p>Register your group or manage its sensor keys.</p>
+          <p>Manage your groups, sensors and integrations.</p>
         </header>
         <OrganizationsConsole signedIn={signedIn} />
       </div>

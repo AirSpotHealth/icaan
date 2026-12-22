@@ -25,8 +25,8 @@ const renewed = () => ({
 });
 
 beforeEach(() => {
-  vi.stubEnv("AIRSPOT_AUTH_URL", "https://identity.example");
-  vi.stubEnv("AIRSPOT_AUTH_ANON_KEY", "isolated-public-key");
+  vi.stubEnv("ICAAN_FIXTURE_URL", "https://identity.example");
+  vi.stubEnv("ICAAN_FIXTURE_KEY", "isolated-public-key");
   vi.stubEnv("WEB_ORIGIN", "https://icaan.example");
 });
 afterEach(() => {
@@ -168,4 +168,19 @@ it("serves a retry page during outages without losing the original destination",
   expect(destination.pathname).toBe("/session-unavailable");
   expect(destination.searchParams.get("returnTo")).toBe("/my-readings");
   expect(result.headers.has("set-cookie")).toBe(false);
+});
+
+it("discards old refresh cookies without exchanging them after cutover", async () => {
+  vi.stubEnv(
+    "ICAAN_COGNITO_DOMAIN",
+    "https://example.auth.ap-southeast-2.amazoncognito.com",
+  );
+  vi.stubEnv("ICAAN_COGNITO_CLIENT", "client");
+  vi.stubEnv("WEB_ORIGIN", "https://icaan.example");
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  const result = await middleware(request());
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(result.cookies.get("icaan_refresh")?.value).toBe("");
+  expect(result.cookies.get("icaan_session")?.value).toBe("");
 });

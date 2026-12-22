@@ -1,5 +1,21 @@
 import type { SVGProps } from "react";
 const paths = {
+  breeze: (
+    <path d="M3 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3" />
+  ),
+  building: (
+    <path d="M3 21h18M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h4v12M8 7h.5m3 0h.5M8 11h.5m3 0h.5M9 21v-5h2v5" />
+  ),
+  pulse: <path d="M2 12h5l3-9 4 18 3-9h5" />,
+  review: <path d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6" />,
+  phone: (
+    <>
+      <rect x="6" y="2" width="12" height="20" rx="3" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  chevron: <path d="m6 9 6 6 6-6" />,
+
   account: (
     <>
       <circle cx="12" cy="8" r="3.5" />

@@ -6,8 +6,8 @@ import { saveSession, signOutSession } from "./session";
 beforeEach(() => {
   jar.get.mockReset();
   jar.set.mockReset();
-  vi.stubEnv("AIRSPOT_AUTH_URL", "https://identity.example");
-  vi.stubEnv("AIRSPOT_AUTH_ANON_KEY", "isolated-key");
+  vi.stubEnv("ICAAN_FIXTURE_URL", "https://identity.example");
+  vi.stubEnv("ICAAN_FIXTURE_KEY", "isolated-key");
   vi.stubEnv("WEB_ORIGIN", "https://icaan.example");
 });
 afterEach(() => {

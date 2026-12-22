@@ -4,10 +4,8 @@ services:
       WEB_ORIGIN: http://localhost:3000
       DATABASE_URL: postgres://icaan_runtime:${API_DB_PASSWORD:?}@db:5432/${ICAAN_COPY_DATABASE:?Set the restored local database name}?sslmode=disable
       GEOAPIFY_API_KEY: ""
-      AIRSPOT_AUTH_URL: ""
-      AIRSPOT_AUTH_ANON_KEY: ""
-      LEGACY_AIRSPOT_AUTH_URL: ""
-      LEGACY_AIRSPOT_AUTH_ANON_KEY: ""
+      ICAAN_COGNITO_CLIENT: ""
+      ICAAN_COGNITO_POOL: ""
   web:
     build:
       args:
@@ -15,7 +13,5 @@ services:
         NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: ${ICAAN_LOCAL_MAPBOX_TOKEN:-}
     environment:
       WEB_ORIGIN: http://localhost:3000
-      AIRSPOT_AUTH_URL: ""
-      AIRSPOT_AUTH_ANON_KEY: ""
-      GOOGLE_AUTH_ENABLED: "false"
-      PASSWORD_RECOVERY_ENABLED: "false"
+      ICAAN_COGNITO_CLIENT: ""
+      ICAAN_COGNITO_DOMAIN: ""

@@ -62,11 +62,7 @@ API startup rejects direct or membership-acquired application-table ownership an
 
 ## Accounts and community observations
 
-Supabase Auth supplies identity. The application stores observations, venue details and organisation permissions in its own PostgreSQL database. Configure a separate identity project for each deployment.
-
-The account UI includes email signup/sign-in and a Google option. Missing identity configuration is explicit and disables sign-in buttons. Configure `AIRSPOT_AUTH_URL` and the anonymous/public `AIRSPOT_AUTH_ANON_KEY` server-side only. Require email confirmation and provider abuse protections. Enable Google at the identity provider, configure its Google client/secret there, and allowlist the website's `/api/account/google/callback` redirect (including its nonce query). Set `GOOGLE_AUTH_ENABLED=true` only after a real preview flow passes. Follow [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and the [Auth REST contract](https://github.com/supabase/auth/blob/master/openapi.yaml).
-
-Google uses a random HttpOnly short-lived verifier cookie, SHA-256 PKCE and callback nonce validation. Access tokens stay in an HttpOnly SameSite cookie; no browser-local-storage tokens. Protected API requests validate the token with the identity provider on each call. Access cookies expire after at most one hour. Server-side renewal with a separate HttpOnly refresh cookie, outage recovery and local-provider sign-out pass isolated HTTPS/browser checks; hosted lifecycle verification, user-completed password reset, account deletion and identity-linking/migration rehearsal remain release work. Actual reviewer confirmation/recovery email delivery is verified in [the identity record](community-review.md). Sign-out clears both local cookies and attempts provider-local revocation; immediate revocation of an already copied access token is not claimed. The web login attempt limiter is per process; provider rate limits/CAPTCHA and deployment-level controls must be verified before public signup.
+[Cognito](../deploy/README.md#cognito-sign-in) provides email and Google sign-in via a public authorization-code client, short-lived state and PKCE. The web server keeps credentials in HttpOnly cookies. PostgreSQL controls memberships and reviewer permissions. Removing a browser session does not change a user's ownership or source credits.
 
 ## Publication policy
 
@@ -78,16 +74,7 @@ See the [dated verification record](wp1-verification.md) for the scope of hosted
 
 ## Password recovery
 
-The app provides `/account/forgot-password` and `/account/reset-password`. New reset requests require both configured identity settings and `PASSWORD_RECOVERY_ENABLED=true`; the default is disabled until hosted redirect configuration is approved. The user approved the exact localhost callback; it was applied and read back on 4 November 2026, and `PASSWORD_RECOVERY_ENABLED=true` is enabled locally. Enabling the flag is not proof of real email delivery.
-
-Recovery requests use a server-generated SHA-256 PKCE verifier and nonce, with a fixed `WEB_ORIGIN/api/account/recovery/callback` redirect. Request responses do not disclose whether an email exists. The verifier/nonce are HttpOnly and expire after one hour. A successful exchange stores only a recovery access cookie, not a normal app session or refresh token. That cookie has a maximum browser lifetime of ten minutes (bounded by provider expiry); provider validation remains the server-side authorization boundary, so this is not a claim of a separate ten-minute server token expiry. Recovery cookies use SameSite=Lax so a top-level redirect from a webmail site reaches the reset page; all password/email POST routes require an exact Origin match, bounded JSON and provider authorization. Cookies are Secure when `WEB_ORIGIN` is HTTPS. Reset pages are noindex; API responses are no-store; the callback removes code/nonce from the destination URL and sends no-referrer.
-
-Password success clears local recovery/access/refresh cookies and attempts provider-global refresh-session revocation. Existing access-token expiry and provider revocation failures still apply; instant invalidation of every copied token is not claimed. Normal sign-in cookies alone cannot authorize the password endpoint. A local 20-request/minute brake returns Retry-After on overload; provider/edge abuse controls are still a production gate. Server-rendered sign-in/recovery forms specify POST so a missing JavaScript handler cannot put credentials into URL query parameters.
-
-For localhost, the approved single-field patch added `http://localhost:3000/api/account/recovery/callback\?nonce=*` to the existing redirect list. The escaped question mark is literal and only the nonce value is wildcarded. Follow the [Supabase redirect allowlist rules](https://supabase.com/docs/guides/auth/redirect-urls). An initial automatic approval review refused the change before user approval. The user subsequently explicitly approved it; the narrow patch was applied to ICAAN and read back successfully, preserving the existing Google redirect, site URL, email confirmation and Google enablement. No real reset email was sent by that configuration verification. For deployment, use the actual HTTPS origin and verify mail templates/delivery before enabling recovery publicly. Preserve Google settings and email confirmation; do not push the repository's complete local Supabase template over the hosted project.
-
-Isolated tests exercise the actual Next HTTP handlers, cookies, SHA-256 code exchange and a cross-site email-link navigation. They cover success, one-use exchange, wrong binding, outage/retry, expired access, CSRF, oversized inputs, weak passwords, guarded activation and no-JavaScript form submission. These checks use a local HTTPS identity fixture and are not a substitute for hosted Supabase/email verification.
-
+Use the managed Cognito login page for email codes and password recovery. Test delivery through SES with a verified address. Old recovery callbacks cannot set an iCAAN session.
 
 ## API shutdown and restart
 
@@ -106,7 +93,7 @@ Use `pnpm --filter @icaan/web build:cloudflare`, or pass `--skipNextBuild` only 
 
 The build wrapper strips all server settings from every generated environment mode, retaining only `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`. It scans the output for the excluded credential values and rejects unexpected environment-module formats or links escaping the artifact. A failed check removes the worker entry point, so the standard deploy chain stops. Internal pnpm package links remain allowed and their target files are scanned. Regression tests use isolated strings and print no credentials. CI now checks both the regression cases and actual Cloudflare packaging after the Next build.
 
-Supply `AIRSPOT_AUTH_URL`, `AIRSPOT_AUTH_ANON_KEY`, `API_INTERNAL_URL`, `GOOGLE_AUTH_ENABLED` and `PASSWORD_RECOVERY_ENABLED` through runtime bindings/secrets as appropriate. Keep database and Geoapify credentials in the Go service, not the web worker. The existing local Node preview can continue loading the ignored development `.env`; this deployment correction does not modify that file or hosted credentials. A local workerd smoke check is compatibility evidence only; it does not establish hosted region, cost, real identity or disaster recovery.
+Supply `API_INTERNAL_URL`, `WEB_ORIGIN`, `ICAAN_COGNITO_CLIENT` and `ICAAN_COGNITO_DOMAIN` at runtime. Keep database credentials in the Go service.
 
 
 
@@ -119,7 +106,7 @@ The root `.dockerignore` permits web source, package manifests, migrations and a
 - `NEXT_PUBLIC_API_URL`: the browser-reachable API origin, not a Docker service name.
 - `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`: a restricted public `pk.` token, never a secret token.
 
-Rebuild when these change. Pass `API_INTERNAL_URL`, `WEB_ORIGIN`, `AIRSPOT_AUTH_URL`, `AIRSPOT_AUTH_ANON_KEY`, `GOOGLE_AUTH_ENABLED` and `PASSWORD_RECOVERY_ENABLED` at runtime through the platform secret/configuration store. The web does not need database passwords, Geoapify credentials, archive credentials or an auth service-role key. Do not pass the shared development `.env` as a build argument or copy it into the image.
+Supply `API_INTERNAL_URL`, `WEB_ORIGIN`, `ICAAN_COGNITO_CLIENT` and `ICAAN_COGNITO_DOMAIN` at runtime. Keep database credentials in the Go service.
 
 For the full local container path, generate `.env`, configure its public provider settings, then:
 

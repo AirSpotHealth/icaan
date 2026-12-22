@@ -35,10 +35,10 @@ let testClock = Date.now();
 beforeEach(() => {
   saved.clear();
   jar.set.mockClear();
-  vi.stubEnv("PASSWORD_RECOVERY_ENABLED", "true");
+  vi.stubEnv("ICAAN_FIXTURE_RECOVERY", "true");
   vi.stubEnv("WEB_ORIGIN", "https://icaan.example");
-  vi.stubEnv("AIRSPOT_AUTH_URL", "https://identity.example");
-  vi.stubEnv("AIRSPOT_AUTH_ANON_KEY", "isolated-key");
+  vi.stubEnv("ICAAN_FIXTURE_URL", "https://identity.example");
+  vi.stubEnv("ICAAN_FIXTURE_KEY", "isolated-key");
   fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
   // Each case receives a fresh local limiter window.
@@ -284,7 +284,7 @@ it("rejects oversized JSON and weak passwords without exposing identity internal
 });
 
 it("does not send email until recovery has been explicitly enabled", async () => {
-  vi.stubEnv("PASSWORD_RECOVERY_ENABLED", "false");
+  vi.stubEnv("ICAAN_FIXTURE_RECOVERY", "false");
   const response = await requestReset(
     post({ email: "fixture@example.invalid" }),
   );

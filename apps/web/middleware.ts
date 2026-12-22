@@ -1,5 +1,6 @@
 // Retain Edge middleware for the pinned Cloudflare adapter; proxy.ts forces Node.
 import {
+  cognitoSettings,
   isCognitoRefresh,
   refreshCognito,
   CognitoExpired,
@@ -24,8 +25,20 @@ export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname === "/api/account" && request.method !== "GET")
     return NextResponse.next();
   const refresh = request.cookies.get(refreshCookie)?.value;
+  if (cognitoSettings() && refresh && !isCognitoRefresh(refresh)) {
+    // A retired provider cookie must never be exchanged or block a fresh login.
+    request.cookies.delete(sessionCookie);
+    request.cookies.delete(refreshCookie);
+    const response = NextResponse.next({
+      request: { headers: request.headers },
+    });
+    response.cookies.set(sessionCookie, "", cookieOptions(0));
+    response.cookies.set(refreshCookie, "", cookieOptions(0));
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   if (
-    !authConfigured() ||
+    (!cognitoSettings() && !authConfigured()) ||
     !refresh ||
     !needsRefresh(request.cookies.get(sessionCookie)?.value)
   )

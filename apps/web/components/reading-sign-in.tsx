@@ -103,24 +103,31 @@ export function ReadingSignIn({
           </button>
         </div>
       )}
+      {google.cognito === null && google.error && (
+        <p role="alert">{google.error}</p>
+      )}
       {google.googleEnabled && (
         <>
           <form
-            action="/api/account/google"
+            action={
+              google.cognito ? "/api/account/cognito" : "/api/account/google"
+            }
             method="post"
             target="_blank"
             rel="noopener"
             onSubmit={google.start}
           >
             <button className="google-button" disabled={disabled}>
-              Continue with Google
+              {google.cognito
+                ? "Continue with email or Google"
+                : "Continue with Google"}
             </button>
           </form>
           {google.waiting && (
             <div className="google-return" role="status">
               <p>
-                Finish sign-in in the Google tab. When you return, we’ll submit
-                this reading.
+                Finish sign-in in the {google.cognito ? "new" : "Google"} tab.
+                When you return, we’ll submit this reading.
               </p>
               <button
                 type="button"
@@ -132,59 +139,65 @@ export function ReadingSignIn({
               </button>
             </div>
           )}
-          <div className="auth-divider">or use your email</div>
+          {google.cognito ? (
+            google.error && <p role="alert">{google.error}</p>
+          ) : (
+            <div className="auth-divider">or use your email</div>
+          )}
         </>
       )}
-      <form onSubmit={signIn}>
-        <label>
-          Email address
-          <input
-            ref={email}
-            name="email"
-            type="email"
-            required
-            autoComplete="username"
-            maxLength={254}
-            disabled={disabled}
-          />
-        </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            required
-            autoComplete={
-              mode === "signup" ? "new-password" : "current-password"
-            }
-            minLength={8}
-            maxLength={128}
-            disabled={disabled}
-          />
-        </label>
-        {mode === "signup" && (
-          <p className="review-note">
-            Use at least 8 characters. Confirm your email before signing in.
-          </p>
-        )}
-        {message && (
-          <p className="signin-message" role="status">
-            {message}
-          </p>
-        )}
-        {(error || google.error) && (
-          <p className="form-error" role="alert">
-            {error || google.error}
-          </p>
-        )}
-        <button className="button submit-reading" disabled={disabled}>
-          {disabled
-            ? "Please wait…"
-            : mode === "signup"
-              ? "Create account"
-              : "Sign in and submit"}
-        </button>
-      </form>
+      {google.cognito === false && (
+        <form onSubmit={signIn}>
+          <label>
+            Email address
+            <input
+              ref={email}
+              name="email"
+              type="email"
+              required
+              autoComplete="username"
+              maxLength={254}
+              disabled={disabled}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete={
+                mode === "signup" ? "new-password" : "current-password"
+              }
+              minLength={8}
+              maxLength={128}
+              disabled={disabled}
+            />
+          </label>
+          {mode === "signup" && (
+            <p className="review-note">
+              Use at least 8 characters. Confirm your email before signing in.
+            </p>
+          )}
+          {message && (
+            <p className="signin-message" role="status">
+              {message}
+            </p>
+          )}
+          {(error || google.error) && (
+            <p className="form-error" role="alert">
+              {error || google.error}
+            </p>
+          )}
+          <button className="button submit-reading" disabled={disabled}>
+            {disabled
+              ? "Please wait…"
+              : mode === "signup"
+                ? "Create account"
+                : "Sign in and submit"}
+          </button>
+        </form>
+      )}
       <div className="signin-secondary">
         <button
           type="button"
@@ -194,19 +207,23 @@ export function ReadingSignIn({
         >
           Back to reading
         </button>
-        <button
-          type="button"
-          className="text-button"
-          disabled={disabled}
-          onClick={() => {
-            setMode(mode === "signin" ? "signup" : "signin");
-            setError("");
-            setMessage("");
-            if (!onGuestSubmit) email.current?.focus();
-          }}
-        >
-          {mode === "signin" ? "Create an account" : "Use an existing account"}
-        </button>
+        {google.cognito === false && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={disabled}
+            onClick={() => {
+              setMode(mode === "signin" ? "signup" : "signin");
+              setError("");
+              setMessage("");
+              if (!onGuestSubmit) email.current?.focus();
+            }}
+          >
+            {mode === "signin"
+              ? "Create an account"
+              : "Use an existing account"}
+          </button>
+        )}
       </div>
     </div>
   );

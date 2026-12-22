@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { cognitoSettings } from "@/lib/services/cognito";
 import { SiteHeader } from "@/components/site-header";
 import { PasswordRecovery } from "@/components/password-recovery";
 import { recoveryConfigured } from "@/lib/services/recovery";
@@ -10,6 +12,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  if (cognitoSettings()) redirect("/account");
   return (
     <>
       <SiteHeader />

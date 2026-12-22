@@ -33,10 +33,9 @@ func run(ctx context.Context) error {
 	if database == "" || e != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return errors.New("DATABASE_URL and valid WEB_ORIGIN required")
 	}
-	auth := os.Getenv("AIRSPOT_AUTH_URL")
-	legacyAuth := os.Getenv("LEGACY_AIRSPOT_AUTH_URL")
-	if err := services.ValidateIdentityProviders(auth, os.Getenv("AIRSPOT_AUTH_ANON_KEY"), legacyAuth, os.Getenv("LEGACY_AIRSPOT_AUTH_ANON_KEY")); err != nil {
-		return err
+	pool, client := os.Getenv("ICAAN_COGNITO_POOL"), os.Getenv("ICAAN_COGNITO_CLIENT")
+	if !httpapi.ValidCognitoConfig(pool, client) {
+		return errors.New("invalid Cognito pool or client configuration")
 	}
 	s, e := services.New(ctx, database)
 	if e != nil {
@@ -51,12 +50,8 @@ func run(ctx context.Context) error {
 		}
 	}
 	api := httpapi.New(s, httpapi.Config{
-		CognitoPool: os.Getenv("ICAAN_COGNITO_POOL"), CognitoClient: os.Getenv("ICAAN_COGNITO_CLIENT"),
+		CognitoPool: pool, CognitoClient: client,
 		Origin:                 origin,
-		AuthURL:                auth,
-		AuthKey:                os.Getenv("AIRSPOT_AUTH_ANON_KEY"),
-		LegacyAuthURL:          legacyAuth,
-		LegacyAuthKey:          os.Getenv("LEGACY_AIRSPOT_AUTH_ANON_KEY"),
 		GeoKey:                 os.Getenv("GEOAPIFY_API_KEY"),
 		MapboxToken:            os.Getenv("MAPBOX_SEARCH_TOKEN"),
 		SearchDailyLimit:       limit,

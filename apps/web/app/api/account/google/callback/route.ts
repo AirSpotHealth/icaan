@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const code = query.get("code");
   let destination = "/account?error=google";
   if (
-    process.env.GOOGLE_AUTH_ENABLED === "true" &&
+    process.env.ICAAN_FIXTURE_GOOGLE === "true" &&
     verifier &&
     /^[A-Za-z0-9_-]{43}$/.test(verifier) &&
     code &&

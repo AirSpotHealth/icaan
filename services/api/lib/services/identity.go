@@ -31,3 +31,10 @@ func (s *Store) ResolveLegacyIdentity(ctx context.Context, issuer, subject, targ
 	err := s.Pool.QueryRow(ctx, "SELECT subject FROM app.resolve_legacy_identity($1,$2,$3)", issuer, subject, targetIssuer).Scan(&canonical)
 	return canonical, err
 }
+
+// ResolveCognitoIdentity never looks up users by email.
+func (s *Store) ResolveCognitoIdentity(ctx context.Context, issuer, subject string) (string, error) {
+	var canonical string
+	err := s.Pool.QueryRow(ctx, "SELECT id FROM app.cognito_subject($1,$2) AS id WHERE id IS NOT NULL", issuer, subject).Scan(&canonical)
+	return canonical, err
+}

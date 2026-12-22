@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // The Google tab has no opener. Check the HttpOnly session on return; never
 // exchange credentials or infer authentication from a message or URL parameter.
 export function useReadingAuth(onSignedIn: () => Promise<void>) {
+  const [cognito, setCognito] = useState<boolean | null>(null);
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -17,9 +18,17 @@ export function useReadingAuth(onSignedIn: () => Promise<void>) {
     const controller = new AbortController();
     fetch("/api/account", { cache: "no-store", signal: controller.signal })
       .then(async (r) => {
-        if (r.ok) setGoogleEnabled((await r.json()).googleEnabled === true);
+        if (!r.ok) throw Error();
+        {
+          const data = await r.json();
+          setGoogleEnabled(data.googleEnabled === true);
+          setCognito(data.cognitoEnabled === true);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("Sign-in is unavailable. Please try again.");
+      });
     return () => {
       controller.abort();
       inflight.current?.abort();
@@ -45,7 +54,7 @@ export function useReadingAuth(onSignedIn: () => Promise<void>) {
         await callback.current();
       } else if (explicit) {
         setError(
-          "Sign-in is not complete yet. Finish in the Google tab, or use your email below.",
+          "Sign-in is not complete yet. Finish in the sign-in tab and return here.",
         );
       }
     } catch (e) {
@@ -69,6 +78,7 @@ export function useReadingAuth(onSignedIn: () => Promise<void>) {
     };
   }, [waiting, check]);
   return {
+    cognito,
     googleEnabled,
     waiting,
     checking,

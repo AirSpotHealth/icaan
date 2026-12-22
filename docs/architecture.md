@@ -25,7 +25,7 @@ flowchart LR
 
 Next.js renders public location pages and account/review workspaces. Its server handlers manage identity cookies and forward authenticated operations to Go. React controls map interactions; camera movement and point rendering stay in Mapbox's GPU renderer. Opening forms, changing filters and receiving ordinary live changes must not recreate the map.
 
-The Go service owns validation, authorisation and database access through `services/api/lib/services`. User identity comes from the configured Auth provider; organisation membership and independent reviewer permission are database decisions. The optional legacy-token bridge authenticates against one explicitly configured former provider and resolves a reviewed issuer/subject link to an ICAAN subject. It is disabled until configured and linked; it does not migrate passwords or change browser sign-in. See the [identity migration runbook](migration-runbook.md#2-identity-and-permissions).
+The Go service owns validation, authorisation and database access through `services/api/lib/services`. Cognito authenticates verified users. The database resolves migrated account IDs and keeps organization membership separate from reviewer permissions. See [Cognito sign-in](../deploy/README.md#cognito-sign-in).
 
 Mapbox supplies the renderer/basemap. The Go API first checks internal venues. External search uses Mapbox Search when configured and can fall back to Geoapify. Neither stores ICAAN sensor history or controls publication. Internal location search continues independently of external search. Browser tests block these paid services by default.
 

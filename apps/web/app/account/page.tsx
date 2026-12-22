@@ -8,7 +8,7 @@ import { cognitoSettings } from "@/lib/services/cognito";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string; pilot?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const params = await searchParams;
   const oauthError = params.error === "google";
@@ -24,10 +24,10 @@ export default async function Page({
     <AccountForm
       forOrganization={forOrganization}
       configured={authConfigured()}
-      cognito={params.pilot === "cognito" && !!cognitoSettings()}
+      cognito={!!cognitoSettings()}
       cognitoError={params.error === "cognito"}
       googleEnabled={
-        authConfigured() && process.env.GOOGLE_AUTH_ENABLED === "true"
+        authConfigured() && process.env.ICAAN_FIXTURE_GOOGLE === "true"
       }
       oauthError={oauthError}
       hasSession={account !== null}

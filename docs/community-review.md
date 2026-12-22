@@ -25,6 +25,4 @@ An organisation must be approved before its members can issue device keys. The A
 
 ## Optional authentication
 
-Use a separate Supabase Auth project. Configure `AIRSPOT_AUTH_URL` and `AIRSPOT_AUTH_ANON_KEY` in the ignored local environment. Never use a service-role key. Restart the API and web server after changing configuration. See [email templates](../supabase/templates/README.md) and [password recovery](deployment.md#password-recovery).
-
-In Supabase Auth, enable email confirmation, set Site URL to `http://localhost:3000/account`, and allow the local Google callback including its nonce query (`http://localhost:3000/api/account/google/callback**` for this local-only preview). Use exact deployed-origin restrictions when deploying. In Google Cloud, configure a web OAuth client with the Supabase callback `https://PROJECT_REF.supabase.co/auth/v1/callback`; store that client ID/secret in Supabase’s Google provider, not the application. Enable `GOOGLE_AUTH_ENABLED=true` locally for the controlled verification run once provider configuration is complete.
+[Set up Cognito](../deploy/README.md#cognito-sign-in) to enable accounts and verified email or Google sign-in. Organization and review privileges are still managed by iCAAN.

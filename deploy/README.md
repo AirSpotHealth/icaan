@@ -40,23 +40,24 @@ Activation pulls both digests, takes a protected consistent pre-migration dump, 
 
 Verify the public HTTPS origin, a public venue, a WebSocket subscription and production identity once the CI/CD release has finished. The initial production deployment requires an actual repository, DNS, database, host, credentials and OIDC trust.
 
-### Cognito migration checks
+### Cognito sign-in
 
-Keep the existing provider configured during verification. Set
-`ICAAN_COGNITO_CLIENT` on both services, `ICAAN_COGNITO_POOL` on the API and
+Set `ICAAN_COGNITO_CLIENT` on both services, `ICAAN_COGNITO_POOL` on the API and
 `ICAAN_COGNITO_DOMAIN` (HTTPS origin without trailing slash) on the web service.
 Use a public authorization-code client with PKCE, the exact callback
 `WEB_ORIGIN/api/account/cognito/callback` and scopes `openid email aws.cognito.signin.user.admin`.
-Keep self-registration closed during this phase.
+Enable email verification before changes, email codes, self-registration and
+the Google provider. The Google callback is `ICAAN_COGNITO_DOMAIN/oauth2/idpresponse`.
+Keep provider secrets in Cognito. Verify SES delivery and password recovery.
 
-Visit `/account?pilot=cognito` in a signed-out browser. Only a verified subject
-with a reviewed issuer and subject link can use this route. Test code delivery,
-login, ownership, reviewer and organization access, renewal and logout with
-each account holder. Verify that unrelated identities cannot access their data.
-Before retiring the previous provider, reconcile any new signups, test Google
-sign-in against the original provider subject, and verify signup and recovery.
-Keep the local account IDs stable. Do not migrate passwords or link by email.
+Migration 042 preserves reviewed subjects. The API checks the issuer, client,
+token type, expiry, active Cognito session, verified email and immutable subject.
+A new verified subject receives a stable local ID without privileges. Revoked or
+ambiguous mappings fail closed. Keep the identity link table in every backup.
+Never link by matching email addresses. Retired provider sessions require sign-in
+again. The browser test provider is restricted to the isolated loopback fixture.
 
-To roll back, remove all three settings and recreate both services. Users
-with pilot sessions can clear site cookies and sign in using the existing
-provider. Retain the identity links for investigation.
+After release, verify both login methods, an unprivileged signup, reviewer access,
+organization isolation, session renewal and logout. Remove old identity variables
+from the host after validating the release. Keep the prior configuration in
+protected rollback storage until the rollback window closes.

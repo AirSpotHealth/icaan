@@ -40,7 +40,7 @@ function validToken(value: string | undefined): value is string {
   return !!value && value.length <= 3800 && /^[A-Za-z0-9._~-]+$/.test(value);
 }
 export function recoveryConfigured() {
-  return authConfigured() && process.env.PASSWORD_RECOVERY_ENABLED === "true";
+  return authConfigured() && process.env.ICAAN_FIXTURE_RECOVERY === "true";
 }
 export async function requestRecovery(email: unknown) {
   if (!recoveryConfigured())

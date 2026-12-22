@@ -1,5 +1,12 @@
 export function authConfigured() {
-  return !!(process.env.AIRSPOT_AUTH_URL && process.env.AIRSPOT_AUTH_ANON_KEY);
+  // The old password fixture is confined to the isolated loopback test server.
+  return (
+    (process.env.NODE_ENV === "test" ||
+      (process.env.WEB_ORIGIN === "http://127.0.0.1:3300" &&
+        process.env.ICAAN_FIXTURE_URL === "https://127.0.0.1:3302")) &&
+    !!(process.env.ICAAN_FIXTURE_URL && process.env.ICAAN_FIXTURE_KEY) &&
+    !process.env.ICAAN_COGNITO_CLIENT
+  );
 }
 export class IdentityError extends Error {
   constructor(
@@ -29,7 +36,7 @@ export async function authRequest(
 ) {
   if (!authConfigured())
     throw Error("Account access is not connected in this preview yet.");
-  const base = new URL(process.env.AIRSPOT_AUTH_URL!);
+  const base = new URL(process.env.ICAAN_FIXTURE_URL!);
   if (
     base.protocol !== "https:" &&
     !(process.env.NODE_ENV !== "production" && base.hostname === "localhost")
@@ -38,7 +45,7 @@ export async function authRequest(
   const response = await fetch(new URL(`/auth/v1/${path}`, base), {
     method,
     headers: {
-      apikey: process.env.AIRSPOT_AUTH_ANON_KEY!,
+      apikey: process.env.ICAAN_FIXTURE_KEY!,
       "Content-Type": "application/json",
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },

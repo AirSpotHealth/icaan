@@ -27,7 +27,11 @@ export async function POST(request: Request) {
   return new Response(null, {
     status: 303,
     headers: {
-      Location: authorizationUrl(challenge, nonce).toString(),
+      Location: authorizationUrl(
+        challenge,
+        nonce,
+        new URL(request.url).searchParams.get("provider") === "google",
+      ).toString(),
       "Cache-Control": "no-store",
     },
   });

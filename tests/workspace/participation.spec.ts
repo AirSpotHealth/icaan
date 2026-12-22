@@ -176,7 +176,15 @@ test("Google return, new organization, review, access controls, issue and revoke
   );
   await button(page, "Close registration").click();
   for (const kind of ["device", "handoff"]) {
-    await card.getByText("Generate " + kind + " key").click();
+    const generate = card.getByText("Generate " + kind + " key");
+    await expect(generate).toBeHidden();
+    await card
+      .getByText(
+        kind === "device" ? "Connect a sensor" : "Mobile app integration",
+        { exact: true },
+      )
+      .click();
+    await generate.click();
     const codes = page.getByRole("status").locator("code");
     const deviceId = await codes.nth(0).innerText();
     const key = await codes.nth(1).innerText();

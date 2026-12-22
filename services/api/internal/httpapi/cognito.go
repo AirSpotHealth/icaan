@@ -15,21 +15,25 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Only signed-in, operator-linked identities can enter the migration pilot.
+// Cognito is the only production issuer.
 // Never assign a local subject based on email or unverified token claims.
 const cognitoEndpoint = "https://cognito-idp.ap-southeast-2.amazonaws.com/"
 
 var poolPattern = regexp.MustCompile("^ap-southeast-2_[A-Za-z0-9]+$")
 var clientPattern = regexp.MustCompile("^[a-z0-9]{1,128}$")
 
+func ValidCognitoConfig(pool, client string) bool {
+	return (pool == "" && client == "") || (poolPattern.MatchString(pool) && clientPattern.MatchString(client))
+}
+
 func (s *Server) cognitoSubject(r *http.Request, token, sub string) (string, error) {
-	if !poolPattern.MatchString(s.cfg.CognitoPool) || !clientPattern.MatchString(s.cfg.CognitoClient) || s.cfg.AuthURL == "" {
+	if !poolPattern.MatchString(s.cfg.CognitoPool) || !clientPattern.MatchString(s.cfg.CognitoClient) {
 		return "", errInvalidIdentity
 	}
 	if err := validateCognito(r.Context(), token, sub, s.cfg.CognitoClient, http.DefaultTransport); err != nil {
 		return "", err
 	}
-	canonical, err := s.store.ResolveLegacyIdentity(r.Context(), cognitoEndpoint+s.cfg.CognitoPool, sub, s.cfg.AuthURL+"/auth/v1")
+	canonical, err := s.store.ResolveCognitoIdentity(r.Context(), cognitoEndpoint+s.cfg.CognitoPool, sub)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", errInvalidIdentity
 	}
