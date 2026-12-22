@@ -102,6 +102,14 @@ def expire(db, s3, bucket, apply=False):
     return len(rows)
 
 
+def monthly_current(now, last):
+    """Sydney wall times. Allow the 04:30 job two hours to finish."""
+    deadline = now.replace(day=1, hour=6, minute=30, second=0, microsecond=0)
+    if now < deadline:
+        deadline = (deadline - timedelta(days=1)).replace(day=1)
+    return last is not None and deadline - timedelta(hours=2) <= last <= now
+
+
 def inspect(mode):
     with psycopg.connect(os.environ["ARCHIVE_DATABASE_URL"]) as db:
         db.execute("SET TRANSACTION READ ONLY")
@@ -110,7 +118,8 @@ def inspect(mode):
            AND hypertable_name='measurements' AND range_end<now()-make_interval(days=>online_days)),
           (SELECT count(*) FROM app.archive_manifests WHERE expired_at IS NULL
            AND archived_at+interval '5 years'<=now()) FROM app.storage_policy""").fetchone()
-        health = db.execute("""SELECT last_success>=now()-interval '26 hours',deferred
+        health = db.execute("""SELECT now() AT TIME ZONE 'Australia/Sydney',
+                               last_success AT TIME ZONE 'Australia/Sydney', deferred
                                FROM app.archive_health""").fetchone()
         print(
             json.dumps(
@@ -118,44 +127,35 @@ def inspect(mode):
                     onlineDays=days,
                     eligibleChunks=eligible,
                     dueForExpiry=due,
-                    recent=bool(health and health[0]),
-                    deferred=health[1] if health else None,
+                    recent=bool(health and monthly_current(*health[:2])),
+                    deferred=health[2] if health else None,
                 )
             )
         )
         if mode == "check" and (
-            not health or not health[0] or health[1] or due or eligible > 2
+            not health
+            or not monthly_current(*health[:2])
+            or health[2]
+            or due
+            or eligible > 32
         ):
             raise SystemExit("Archive stale, deferred or overdue")
 
 
 def storage_client():
-    required = [
-        "ARCHIVE_DATABASE_URL",
-        "R2_ENDPOINT",
-        "R2_BUCKET",
-        "R2_ACCESS_KEY_ID",
-        "R2_SECRET_ACCESS_KEY",
-    ]
-    if any(not os.getenv(k) for k in required):
+    if not os.getenv("ARCHIVE_DATABASE_URL") or not os.getenv("ARCHIVE_S3_BUCKET"):
         raise SystemExit("Archive environment is incomplete")
-    return boto3.client(
-        "s3",
-        endpoint_url=os.environ["R2_ENDPOINT"],
-        region_name="auto",
-        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
-    )
+    return boto3.client("s3", region_name="ap-southeast-2")
 
 
 def run():
     s3 = storage_client()
-    bucket = os.environ["R2_BUCKET"]
+    bucket = os.environ["ARCHIVE_S3_BUCKET"]
     with psycopg.connect(os.environ["ARCHIVE_DATABASE_URL"], autocommit=True) as db:
         if not db.execute("SELECT pg_try_advisory_lock(52811492)").fetchone()[0]:
             raise SystemExit("Another archive process owns the lock")
         db.execute("SET TIME ZONE 'UTC'")
-        limit = int(os.getenv("ARCHIVE_MAX_CHUNKS", "32"))
+        limit = int(os.getenv("ARCHIVE_MAX_CHUNKS", "64"))
         if not 1 <= limit <= 4096:
             raise ValueError("Invalid archive batch limit")
         apply = os.getenv("ARCHIVE_APPLY_EXPIRY", "false")

@@ -14,13 +14,12 @@ Load the helper in psql with ON_ERROR_STOP, start a transaction and call pg_temp
 
 Install Python 3.13, [pinned requirements](../services/archive/requirements.txt), archive.py and restore_check.py from services/archive under /opt/icaan/archive with a venv in that directory. Keep code and the venv read-only to the dedicated icaan-archive service user. Give that user read access to the existing release.lock file so flock can take the same exclusive lock as the deploy process. Pre-create the file and preserve its permissions on releases. Use a root-only /etc/icaan/archive.env for systemd. Keys must stay out of web and API processes.
 
-| Variable                               | Purpose                                                                                             |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ARCHIVE_DATABASE_URL                   | Dedicated database operator connection with hypertable ownership, summary and retention permissions |
-| R2_ENDPOINT, R2_BUCKET                 | Private HTTPS object endpoint and dedicated bucket, unique to this database                         |
-| R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY | Bucket-scoped upload, download and metadata access. Grant deletion only for approved expiry         |
-| ARCHIVE_MAX_CHUNKS                     | 1 to 4096 daily chunks per run, default 32. Start with 1                                            |
-| ARCHIVE_APPLY_EXPIRY                   | Defaults to false. Keep disabled until remote deletion, recovery and copy retention are verified    |
+| Variable             | Purpose                                                                                                                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ARCHIVE_DATABASE_URL | Dedicated database operator connection with hypertable ownership, summary and retention permissions                                                                                                   |
+| ARCHIVE_S3_BUCKET    | Private Sydney S3 bucket dedicated to this database. Use a workload role with GetObject, PutObject and AbortMultipartUpload on measurements/\* and prefix-limited ListBucket. Keep deletion disabled. |
+| ARCHIVE_MAX_CHUNKS   | 1 to 4096 daily chunks per run, default 64. Start with 1                                                                                                                                              |
+| ARCHIVE_APPLY_EXPIRY | Defaults to false. Keep disabled until remote deletion, recovery and copy retention are verified                                                                                                      |
 
 Commands below assume a protected operator environment. The plan and check modes read database state only.
 
@@ -40,7 +39,7 @@ The restore command refuses expired entries, verifies the manifest and object, v
 
 ## Scheduling and failure handling
 
-The [systemd files](../deploy/archive/) are installation templates. Copy them to /etc/systemd/system only after configuring the service user, operator environment and lock. Validate with systemd-analyze verify and reload the unit definitions. Following a successful canary, enable icaan-archive.timer and icaan-archive-check.timer. The first runs at 04:30 Australia/Sydney with catch-up after downtime. The second checks hourly. Failed units write a daemon.alert entry tagged icaan-archive. Connect that signal to monitored notifications and test delivery. Monitor the host and timers independently for outages. A missing completion within 26 hours, deferred days, unprocessed expiry or more than two eligible chunks fails the check. Expect a backlog warning during initial catch-up.
+The [systemd files](../deploy/archive/) are installation templates. Copy them to /etc/systemd/system only after configuring the service user, operator environment and lock. Validate with systemd-analyze verify and reload the unit definitions. Following a successful canary, enable icaan-archive.timer and icaan-archive-check.timer. The first runs on the first day of each month at 04:30 Australia/Sydney with catch-up after downtime. The second checks hourly. Failed units write a daemon.alert entry tagged icaan-archive. Connect that signal to monitored notifications and test delivery. Monitor the host and timers independently for outages. At 06:30 Sydney time on the first, the check requires a success since 04:30 that morning. Before that deadline the previous monthly run counts. Deferred days, pending expiry or more than 32 eligible days also fail the check. The 365-day threshold can leave another month of raw data online. Daily ingestion and backups have independent schedules. Expect a backlog warning during initial catch-up.
 
 Stop the timers if checks fail. Inspect the journal, database ledger, storage access and available space before restarting. Sealed ranges must remain protected. A pre-expiry backup must be reconciled with the current expiry ledger before serving traffic again.
 

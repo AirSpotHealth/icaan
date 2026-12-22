@@ -69,7 +69,7 @@ if __name__ == "__main__":
     with psycopg.connect(os.environ["ARCHIVE_DATABASE_URL"]) as db:
         with db.transaction(force_rollback=True):
             prepare(db)
-            count = stage(db, storage_client(), os.environ["R2_BUCKET"], args.chunk)
+            count = stage(db, storage_client(), os.environ["ARCHIVE_S3_BUCKET"], args.chunk)
             if (
                 db.execute("SELECT count(*) FROM pg_temp.archive_stage").fetchone()[0]
                 != count

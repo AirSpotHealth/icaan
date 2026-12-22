@@ -32,7 +32,7 @@ Mapbox uses a public, URL-restricted token in the web build. Geoapify credential
 
 Run `services/archive/archive.py` as a scheduled, independently credentialled job. It streams sealed raw chunks to Parquet, reads the object back and checks SHA-256 and row count, refreshes summaries, records a manifest, then drops the verified raw chunk. It has no unconditional retention policy. Failed read-back must alert and retain online raw data. Keep failure logs/metrics and monitor archive lag before disk fills.
 
-The local test proves checksum rejection, database retention, successful Parquet round-trip, summary preservation and staging restore using an in-memory object-transport double. Actual R2 access, remote throughput, whole-instance recovery and tenant-authorised asynchronous export delivery are still pending. Never treat that local test as verified cloud disaster recovery.
+The local test proves checksum rejection, database retention, successful Parquet round-trip, summary preservation and staging restore using an in-memory object-transport double. Actual S3 access, remote throughput, whole-instance recovery and tenant-authorised asynchronous export delivery are still pending. Never treat that local test as verified cloud disaster recovery.
 
 Do not run administrative historical imports concurrently with archival deletion. Ordinary ingestion rejects readings older than 364 days by default. The online window is 365 days. See [retention and expiry controls](wp2-verification.md#retention-and-expiry). Archive manifests and long-lived summaries need backups too. Device/event deduplication records currently remain online; their growth must be included in sizing before release.
 
@@ -45,7 +45,7 @@ The adapter validates existing AirSpot bearer tokens against the configured iden
 - Full 129.6-million-event layouts and metadata growth. The corrected historical one-hour local baseline passed at `1039466`; current/deployed capacity and realistic historical scale remain open.
 - Physical mobile and deployed-region commit-to-visible-paint verification.
 - 240 independently verified address/venue searches; external search latency remains above target in the local smoke sample.
-- Actual R2 archive/recovery, tenant export queue/delivery and account migration rehearsal.
+- Actual S3 archive/recovery, tenant export queue/delivery and account migration rehearsal.
 - Measured cost worksheet including storage/backup/egress/archive growth/tax within the agreed operating target.
 
 ## Local recovery rehearsal

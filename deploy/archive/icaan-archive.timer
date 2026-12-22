@@ -1,8 +1,8 @@
 [Unit]
-Description=Daily iCAAN sealed data processing
+Description=Monthly iCAAN sealed data processing
 
 [Timer]
-OnCalendar=*-*-* 04:30:00 Australia/Sydney
+OnCalendar=*-*-01 04:30:00 Australia/Sydney
 Persistent=true
 Unit=icaan-archive.service
 

@@ -9,6 +9,37 @@ class CorruptStorage:
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_monthly_deadline(self):
+        from archive import monthly_current
+        from datetime import datetime
+
+        last = datetime(2026, 12, 1, 4, 31)
+        self.assertTrue(monthly_current(datetime(2027, 1, 1, 6, 29), last))
+        self.assertFalse(monthly_current(datetime(2027, 1, 1, 6, 30), last))
+        self.assertTrue(
+            monthly_current(datetime(2028, 3, 1, 5), datetime(2028, 2, 1, 5))
+        )
+        self.assertFalse(monthly_current(last, None))
+        self.assertFalse(
+            monthly_current(datetime(2026, 12, 1, 7), datetime(2026, 12, 1, 4, 29))
+        )
+        self.assertTrue(monthly_current(last, last))
+
+    def test_sydney_role_client(self):
+        from archive import storage_client
+        from unittest.mock import patch
+
+        with (
+            patch.dict(
+                "os.environ",
+                {"ARCHIVE_DATABASE_URL": "test", "ARCHIVE_S3_BUCKET": "test"},
+                clear=True,
+            ),
+            patch("archive.boto3.client") as client,
+        ):
+            storage_client()
+            client.assert_called_once_with("s3", region_name="ap-southeast-2")
+
     def test_corrupt_readback_fails_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
@@ -106,10 +137,7 @@ class ArchiveRoundTrip(unittest.TestCase):
             storage.corrupt = True
             env = {
                 "ARCHIVE_DATABASE_URL": dsn,
-                "R2_ENDPOINT": "https://unused.invalid",
-                "R2_BUCKET": "test",
-                "R2_ACCESS_KEY_ID": "test-only",
-                "R2_SECRET_ACCESS_KEY": "test-only",
+                "ARCHIVE_S3_BUCKET": "test",
             }
             with (
                 patch.dict(os.environ, env),

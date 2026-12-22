@@ -20,7 +20,7 @@ flowchart LR
   DB --> Raw[Append-only measurements]
   DB --> Outbox[Transactional outbox]
   Archive[Privileged archive worker] -->|Read sealed chunks| DB
-  Archive -->|Parquet + checksum read-back| R2[Private R2 archive]
+  Archive -->|Parquet + checksum read-back| S3[Private Amazon S3 archive in Sydney]
 ```
 
 Next.js renders public location pages and account/review workspaces. Its server handlers manage identity cookies and forward authenticated operations to Go. React controls map interactions; camera movement and point rendering stay in Mapbox's GPU renderer. Opening forms, changing filters and receiving ordinary live changes must not recreate the map.
@@ -53,7 +53,7 @@ The outbox is durable; socket delivery is transient. A service restart must reco
 
 The online raw-data target is 365 days. Ordinary ingestion accepts at most 364 days of backfill, leaving a seal interval for archival. Historical summaries are maintained explicitly: the evaluated Timescale version's RLS limitations prevent assuming continuous aggregates or compression are available with this secure layout.
 
-The archive worker writes compressed Parquet, reads the object back to verify checksum/count, refreshes summaries and records the manifest before deleting the corresponding online chunk. No unverified automatic deletion policy is installed. Remote R2 round-trip, long-term archive growth, asynchronous tenant export and managed recovery remain release gates. Privileged imports must not mutate a chunk while it is being sealed/archived.
+The archive worker writes compressed Parquet, reads the object back to verify checksum/count, refreshes summaries and records the manifest before deleting the corresponding online chunk. No unverified automatic deletion policy is installed. Monthly S3 round-trip, long-term archive growth, asynchronous tenant export and managed recovery remain release gates. Privileged imports must not mutate a chunk while it is being sealed/archived.
 
 ## Deployment and operational limits
 
